@@ -914,3 +914,82 @@ cursor:default;
 transform:none;
 border-color:#444;
 }
+
+/* 夕日（斜陽・茜） */
+.sunset-overlay{
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:99990;
+overflow:hidden;
+background:linear-gradient(200deg, rgba(255,170,60,0) 30%, rgba(255,110,30,.38) 62%, rgba(190,50,70,.42) 100%);
+animation:sunsetGlow 3.8s ease forwards;
+}
+
+.sun-disc{
+position:absolute;
+left:50%;
+bottom:-12vh;
+transform:translateX(-50%);
+width:34vmin;
+height:34vmin;
+border-radius:50%;
+background:radial-gradient(circle, rgba(255,220,150,.95), rgba(255,140,40,.75) 55%, rgba(255,90,0,0) 72%);
+}
+
+@keyframes sunsetGlow{
+0%{opacity:0}
+18%{opacity:1}
+70%{opacity:1}
+100%{opacity:0}
+}
+
+/* 星空（アポリア） */
+.starfield{
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:99990;
+background:rgba(2,2,16,.88);
+animation:starfieldFade 4s ease forwards;
+}
+
+.star{
+position:absolute;
+border-radius:50%;
+background:#fff;
+box-shadow:0 0 6px 2px rgba(255,255,255,.75);
+animation:starTwinkle 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes starTwinkle{
+from{opacity:.15; transform:scale(.7)}
+to{opacity:1; transform:scale(1.25)}
+}
+
+@keyframes starfieldFade{
+0%{opacity:0}
+15%{opacity:1}
+75%{opacity:1}
+100%{opacity:0}
+}
+
+/* 風（風を食む・又三郎） */
+.wind-streak{
+position:fixed;
+left:0;
+height:3px;
+border-radius:999px;
+pointer-events:none;
+z-index:99990;
+background:linear-gradient(90deg, rgba(255,255,255,0), rgba(210,245,255,.9), rgba(255,255,255,0));
+animation:windBlow 1s linear forwards;
+}
+
+@keyframes windBlow{
+0%{transform:translateX(-20vw) translateY(0); opacity:0}
+12%{opacity:1}
+50%{transform:translateX(45vw) translateY(-16px)}
+88%{opacity:1}
+100%{transform:translateX(115vw) translateY(8px); opacity:0}
+}
