@@ -35,6 +35,32 @@
         保存
     </button>
 
+    <div id="transferArea">
+
+        <div id="transferId">
+            引き継ぎID：準備中…
+        </div>
+
+        <div class="transfer-restore">
+
+            <input
+                type="text"
+                id="transferInput"
+                placeholder="引き継ぎIDを入力"
+            >
+
+            <button id="transferBtn">
+                引き継ぎ
+            </button>
+
+        </div>
+
+        <p class="transfer-note">
+            引き継ぎIDをメモやスクショで残しておくと、ブラウザのデータが消えても復元できます
+        </p>
+
+    </div>
+
 </section>
 
 <section class="status">
@@ -164,6 +190,10 @@
   </div>
 
 </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 
 <script src="script.js"></script>
     
