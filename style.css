@@ -329,6 +329,8 @@ h1{
 
   position:fixed;
 
+  top:0;
+
   width:14px;
   height:14px;
 
@@ -361,22 +363,32 @@ h1{
 
   0%{
     transform:
-    translateY(-10vh)
+    translate3d(0,-10vh,0)
     rotate(0deg);
+  }
+
+  25%{
+    transform:
+    translate3d(var(--sway,40px),22vh,0)
+    rotate(140deg);
   }
 
   50%{
     transform:
-    translateX(50px)
-    translateY(50vh)
-    rotate(180deg);
+    translate3d(calc(var(--sway,40px) * -0.7),50vh,0)
+    rotate(230deg);
+  }
+
+  75%{
+    transform:
+    translate3d(calc(var(--sway,40px) * 0.8),78vh,0)
+    rotate(320deg);
   }
 
   100%{
     transform:
-    translateX(-80px)
-    translateY(110vh)
-    rotate(360deg);
+    translate3d(calc(var(--sway,40px) * -0.4),110vh,0)
+    rotate(430deg);
   }
 
 }
