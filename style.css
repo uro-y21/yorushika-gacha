@@ -1000,3 +1000,19 @@ animation:windBlow 1s linear forwards;
 88%{opacity:1}
 100%{transform:translateX(115vw) translateY(8px); opacity:0}
 }
+
+/* 図鑑の開閉 */
+#collectionBody.closed{
+display:none;
+}
+
+.collection-toggle{
+border:none;
+background:#333;
+color:#f5f5f5;
+padding:10px 16px;
+border-radius:8px;
+cursor:pointer;
+margin-bottom:20px;
+font-size:0.95rem;
+}
