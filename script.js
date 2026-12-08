@@ -402,15 +402,40 @@ function playSongEffect(song){
     "爆弾魔",
     "爆弾魔(Re-Recording)"
   ].includes(song)){
-    fireworkEffect(0);
+    fireworkEffect(0, 4, true);
     return;
   }
 }
 
-function fireworkEffect(fixedHue){
+function fireworkEffect(fixedHue, burstCount, randomPositions){
 
-  const centerX = window.innerWidth / 2;
-  const centerY = window.innerHeight / 2;
+  const bursts = burstCount || 1;
+
+  for(let b=0;b<bursts;b++){
+
+    setTimeout(()=>{
+
+      launchFirework(fixedHue, randomPositions);
+
+    }, b*280);
+
+  }
+
+}
+
+function launchFirework(fixedHue, randomPosition){
+
+  const centerX = randomPosition
+    ? window.innerWidth * (0.15 + Math.random()*0.7)
+    : window.innerWidth / 2;
+
+  const centerY = randomPosition
+    ? window.innerHeight * (0.15 + Math.random()*0.6)
+    : window.innerHeight / 2;
+
+  const scale = randomPosition
+    ? 0.5 + Math.random()*1.1
+    : 1;
 
   for(let i=0;i<100;i++){
 
@@ -426,7 +451,7 @@ function fireworkEffect(fixedHue){
     Math.random()*Math.PI*2;
 
     const distance =
-    100 + Math.random()*250;
+    (100 + Math.random()*250) * scale;
 
     dot.style.setProperty(
       "--dx",
