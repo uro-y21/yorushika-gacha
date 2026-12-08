@@ -853,3 +853,20 @@ border-radius:8px;
 padding:10px 15px;
 margin-bottom:8px;
 }
+
+/* コンプリート履歴 */
+.complete-history-row{
+font-size:1.1em;
+line-height:2;
+}
+
+/* デバッグページのバナー */
+.debug-banner{
+background:#7a1f1f;
+color:#fff;
+text-align:center;
+padding:10px;
+border-radius:8px;
+margin-bottom:15px;
+font-weight:bold;
+}
