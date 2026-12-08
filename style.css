@@ -836,3 +836,20 @@ min-width:220px;
 font-size:0.75rem;
 color:#999;
 }
+
+/* 全曲コンプリートランキング */
+.ranking{
+margin-top:30px;
+}
+
+.ranking h2{
+text-align:center;
+margin-bottom:15px;
+}
+
+.ranking-row{
+background:#1e1e1e;
+border-radius:8px;
+padding:10px 15px;
+margin-bottom:8px;
+}
