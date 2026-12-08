@@ -870,3 +870,11 @@ border-radius:8px;
 margin-bottom:15px;
 font-weight:bold;
 }
+
+/* 称号のグループ見出し */
+.title-group-heading{
+grid-column:1 / -1;
+font-weight:bold;
+margin:12px 0 4px;
+opacity:.85;
+}
