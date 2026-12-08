@@ -1331,8 +1331,14 @@ saveData();
   });
 
   // 全称号を順番に並べ、
-  // 未開放は「???」で表示する
+  // 未開放は「???」で表示する。
+  // 章コンプリートは一覧には出さない
+  // （幻燈カード内に内訳を表示）
   TITLE_ORDER.forEach(name=>{
+
+    if(isChapterTitle(name)){
+      return;
+    }
 
     if(ownedMap[name]){
 
@@ -1355,9 +1361,13 @@ saveData();
   });
 
   // 順序リストにない称号は末尾に
+  // （章コンプリートは除く）
   data.titles.forEach(t=>{
 
-    if(!TITLE_ORDER.includes(t.name)){
+    if(
+      !TITLE_ORDER.includes(t.name) &&
+      !isChapterTitle(t.name)
+    ){
       addCard(t);
     }
 
