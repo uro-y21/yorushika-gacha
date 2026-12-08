@@ -1098,20 +1098,6 @@ saveData();
 
   titleList.innerHTML = "";
 
-  const addHeading = (text)=>{
-
-    const h =
-    document.createElement("div");
-
-    h.className =
-    "title-group-heading";
-
-    h.textContent = text;
-
-    titleList.appendChild(h);
-
-  };
-
   const addCard = (title)=>{
 
     const div =
@@ -1122,6 +1108,10 @@ saveData();
 
     if(title.name === "幻燈"){
   div.classList.add("gento-card");
+}
+
+    if(isChapterTitle(title.name)){
+  div.classList.add("chapter-card");
 }
 
     if(title.name === "幻燈"){
@@ -1156,31 +1146,35 @@ saveData();
 
   };
 
-  const albumTitles =
-    data.titles.filter(
-      t => !isChapterTitle(t.name)
-    );
+  // 表示順は固定
+  const TITLE_ORDER = [
+    "夏草が邪魔をする",
+    "負け犬にアンコールはいらない",
+    "だから僕は音楽を辞めた",
+    "エルマ",
+    "盗作",
+    "創作",
+    "幻燈",
+    "第1章：夏の肖像",
+    "第2章：踊る動物",
+    "二人称"
+  ];
 
-  const chapterTitles =
-    data.titles.filter(
-      t => isChapterTitle(t.name)
-    );
+  const sortedTitles =
+    [...data.titles].sort((a,b)=>{
 
-  if(albumTitles.length){
+      const ia =
+        TITLE_ORDER.indexOf(a.name);
 
-    addHeading("アルバムコンプリート");
+      const ib =
+        TITLE_ORDER.indexOf(b.name);
 
-    albumTitles.forEach(addCard);
+      return (ia === -1 ? 999 : ia) -
+             (ib === -1 ? 999 : ib);
 
-  }
+    });
 
-  if(chapterTitles.length){
-
-    addHeading("章コンプリート");
-
-    chapterTitles.forEach(addCard);
-
-  }
+  sortedTitles.forEach(addCard);
 
 }
 
