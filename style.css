@@ -801,3 +801,38 @@ to{
 .complete-popup.hidden{
   display:none !important;
 }
+
+/* 引き継ぎ（サーバー保存） */
+#transferArea{
+margin-top:15px;
+text-align:center;
+}
+
+#transferId{
+font-size:0.85rem;
+color:#9ad1ff;
+word-break:break-all;
+margin-bottom:10px;
+}
+
+.transfer-restore{
+display:flex;
+justify-content:center;
+gap:8px;
+flex-wrap:wrap;
+margin-bottom:8px;
+}
+
+#transferInput{
+padding:8px 10px;
+border-radius:6px;
+border:1px solid #444;
+background:#1e1e1e;
+color:#f5f5f5;
+min-width:220px;
+}
+
+.transfer-note{
+font-size:0.75rem;
+color:#999;
+}
