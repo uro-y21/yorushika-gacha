@@ -896,3 +896,21 @@ opacity:.85;
 border-color:#7a5aa0;
 background:#241d2e;
 }
+
+/* コンプリート済みの称号は黄色枠 */
+.title-card.complete-card{
+border-color:gold;
+box-shadow:0 0 10px rgba(255,215,0,.35);
+}
+
+/* 未開放の称号 */
+.title-card.locked-card{
+color:#777;
+border-style:dashed;
+cursor:default;
+}
+
+.title-card.locked-card:hover{
+transform:none;
+border-color:#444;
+}
