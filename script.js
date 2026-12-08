@@ -408,6 +408,29 @@ function playSongEffect(song){
     fireworkEffect(0, 4, true);
     return;
   }
+
+  if([
+    "斜陽",
+    "茜"
+  ].includes(song)){
+    sunsetEffect();
+    return;
+  }
+
+  if([
+    "アポリア"
+  ].includes(song)){
+    starryEffect();
+    return;
+  }
+
+  if([
+    "風を食む",
+    "又三郎"
+  ].includes(song)){
+    windEffect();
+    return;
+  }
 }
 
 function fireworkEffect(fixedHue, burstCount, randomPositions){
@@ -619,6 +642,122 @@ function bombEffect(){
     setTimeout(()=>bomb.remove(), 600);
 
   }, 200);
+}
+
+function sunsetEffect(){
+
+  const overlay =
+  document.createElement("div");
+
+  overlay.className =
+  "sunset-overlay";
+
+  const sun =
+  document.createElement("div");
+
+  sun.className =
+  "sun-disc";
+
+  overlay.appendChild(sun);
+
+  document.body.appendChild(
+    overlay
+  );
+
+  setTimeout(
+    ()=>overlay.remove(),
+    3800
+  );
+
+}
+
+function starryEffect(){
+
+  const overlay =
+  document.createElement("div");
+
+  overlay.className =
+  "starfield";
+
+  for(let i=0;i<80;i++){
+
+    const star =
+    document.createElement("div");
+
+    star.className = "star";
+
+    const size =
+    Math.random() < 0.85 ? 2 : 3;
+
+    star.style.width =
+    size + "px";
+
+    star.style.height =
+    size + "px";
+
+    star.style.left =
+    Math.random()*100 + "vw";
+
+    star.style.top =
+    Math.random()*100 + "vh";
+
+    star.style.animationDuration =
+    (0.8 + Math.random()*1.6) + "s";
+
+    star.style.animationDelay =
+    (Math.random()*1.2) + "s";
+
+    overlay.appendChild(star);
+
+  }
+
+  document.body.appendChild(
+    overlay
+  );
+
+  setTimeout(
+    ()=>overlay.remove(),
+    4000
+  );
+
+}
+
+function windEffect(){
+
+  for(let i=0;i<14;i++){
+
+    const streak =
+    document.createElement("div");
+
+    streak.className =
+    "wind-streak";
+
+    streak.style.top =
+    (5 + Math.random()*90) + "vh";
+
+    streak.style.width =
+    (60 + Math.random()*120) + "px";
+
+    const duration =
+    0.7 + Math.random()*0.8;
+
+    streak.style.animationDuration =
+    duration + "s";
+
+    streak.style.animationDelay =
+    (Math.random()*0.5) + "s";
+
+    document.body.appendChild(
+      streak
+    );
+
+    setTimeout(
+      ()=>streak.remove(),
+      (duration + 0.7) * 1000
+    );
+
+  }
+
 }
 
 function sleep(ms){
