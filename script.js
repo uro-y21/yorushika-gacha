@@ -577,6 +577,7 @@ localStorage.setItem(
 );
 
 loadPlayerName();
+scheduleCloudSave();
 alert("保存しました");
 
 }
@@ -1542,7 +1543,133 @@ function cloudSave(){
     .collection("players")
     .doc(cloudUid)
     .set(payload)
+    .then(()=>{
+      maybeRegisterCompletion();
+    })
     .catch(()=>{});
+
+}
+
+let completionRegisteredKey = "";
+
+function maybeRegisterCompletion(){
+
+  if(!cloudReady || !cloudDb || !cloudUid){
+    return;
+  }
+
+  if(!isAllComplete() || !data.completeDate){
+    return;
+  }
+
+  const key =
+    data.completeDate + "/" +
+    data.completePulls + "/" +
+    SONGS.length + "/" +
+    (localStorage.getItem(PLAYER_NAME_KEY) || "");
+
+  if(completionRegisteredKey === key){
+    return;
+  }
+
+  completionRegisteredKey = key;
+
+  cloudDb
+    .collection("completions")
+    .doc(cloudUid)
+    .set({
+      playerName:
+        localStorage.getItem(PLAYER_NAME_KEY) || "",
+      completeDate: data.completeDate,
+      completePulls: data.completePulls,
+      songCount: SONGS.length,
+      updatedAt:
+        firebase.firestore.FieldValue.serverTimestamp()
+    })
+    .then(()=>{
+      loadRanking();
+    })
+    .catch(()=>{});
+
+}
+
+function loadRanking(){
+
+  const el =
+    document.getElementById("rankingList");
+
+  if(!el){
+    return;
+  }
+
+  if(!cloudReady || !cloudDb){
+    el.innerHTML =
+      "<div class='ranking-row'>サーバー接続後に表示されます</div>";
+    return;
+  }
+
+  cloudDb
+    .collection("completions")
+    .get()
+    .then(snapshot=>{
+
+      const rows = [];
+
+      snapshot.forEach(doc=>{
+
+        const d = doc.data();
+
+        // 現在の全曲数で達成した記録だけが対象。
+        // 新曲が追加されると自動的にリセットされる
+        if(d.songCount === SONGS.length){
+          rows.push(d);
+        }
+
+      });
+
+      rows.sort((a,b)=>{
+
+        if(a.completeDate !== b.completeDate){
+          return a.completeDate < b.completeDate
+            ? -1
+            : 1;
+        }
+
+        return (a.completePulls || 0) -
+               (b.completePulls || 0);
+
+      });
+
+      if(rows.length === 0){
+        el.innerHTML =
+          "<div class='ranking-row'>まだ達成者はいません</div>";
+        return;
+      }
+
+      el.innerHTML = "";
+
+      rows.slice(0,50).forEach((d,i)=>{
+
+        const div =
+          document.createElement("div");
+
+        div.className = "ranking-row";
+
+        div.innerHTML =
+          `<strong>#${i+1}</strong> ` +
+          `${d.playerName || "名無し"}` +
+          `<br>達成日：${d.completeDate}` +
+          `／ガチャ回数：${d.completePulls}回`;
+
+        el.appendChild(div);
+
+      });
+
+    })
+    .catch(()=>{
+      el.innerHTML =
+        "<div class='ranking-row'>読み込みに失敗しました</div>";
+    });
 
 }
 
@@ -1728,6 +1855,8 @@ function startCloudSync(){
           }
 
           cloudSave();
+
+          loadRanking();
 
         })
         .catch(()=>{});
