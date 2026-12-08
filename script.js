@@ -492,7 +492,7 @@ function launchFirework(fixedHue, randomPosition){
 
 function sakuraEffect(){
 
-  for(let i=0;i<80;i++){
+  for(let i=0;i<20;i++){
 
     const petal =
     document.createElement("div");
@@ -503,8 +503,33 @@ function sakuraEffect(){
     petal.style.left =
     Math.random()*100 + "vw";
 
+    // 大きさバラバラ
+    const size =
+    10 + Math.random()*8;
+
+    petal.style.width =
+    size + "px";
+
+    petal.style.height =
+    size + "px";
+
+    // 揺れ幅バラバラ
+    petal.style.setProperty(
+      "--sway",
+      (30 + Math.random()*70) + "px"
+    );
+
+    const duration =
+    3.5 + Math.random()*3;
+
     petal.style.animationDuration =
-    (2+Math.random()*3)+"s";
+    duration + "s";
+
+    petal.style.animationDelay =
+    (Math.random()*0.8) + "s";
+
+    petal.style.opacity =
+    0.7 + Math.random()*0.3;
 
     document.body.appendChild(
       petal
@@ -512,7 +537,7 @@ function sakuraEffect(){
 
     setTimeout(
       ()=>petal.remove(),
-      5000
+      (duration + 1.2) * 1000
     );
 
   }
