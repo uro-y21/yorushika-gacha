@@ -1129,7 +1129,7 @@ saveData();
     document.createElement("div");
 
     div.className =
-    "title-card";
+    "title-card complete-card";
 
     if(title.name === "幻燈"){
   div.classList.add("gento-card");
@@ -1185,21 +1185,44 @@ saveData();
     "二人称"
   ];
 
-  const sortedTitles =
-    [...data.titles].sort((a,b)=>{
+  const ownedMap = {};
 
-      const ia =
-        TITLE_ORDER.indexOf(a.name);
+  data.titles.forEach(t=>{
+    ownedMap[t.name] = t;
+  });
 
-      const ib =
-        TITLE_ORDER.indexOf(b.name);
+  // 全称号を順番に並べ、
+  // 未開放は「???」で表示する
+  TITLE_ORDER.forEach(name=>{
 
-      return (ia === -1 ? 999 : ia) -
-             (ib === -1 ? 999 : ib);
+    if(ownedMap[name]){
 
-    });
+      addCard(ownedMap[name]);
 
-  sortedTitles.forEach(addCard);
+    }else{
+
+      const div =
+      document.createElement("div");
+
+      div.className =
+      "title-card locked-card";
+
+      div.textContent = "???";
+
+      titleList.appendChild(div);
+
+    }
+
+  });
+
+  // 順序リストにない称号は末尾に
+  data.titles.forEach(t=>{
+
+    if(!TITLE_ORDER.includes(t.name)){
+      addCard(t);
+    }
+
+  });
 
 }
 
@@ -1339,6 +1362,18 @@ async function showTitleUnlock(title){
   document.getElementById(
     "titleUnlockName"
   );
+
+  const titleLabel =
+  document.getElementById(
+    "titleUnlockLabel"
+  );
+
+  if(titleLabel){
+    titleLabel.textContent =
+      isChapterTitle(title)
+        ? "COMPLETE"
+        : "ALBUM COMPLETE";
+  }
 
   titleName.textContent =
     isChapterTitle(title)
