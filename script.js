@@ -257,6 +257,8 @@ STORAGE_KEY,
 JSON.stringify(data)
 );
 
+scheduleCloudSave();
+
 }
 
 function todayString(){
@@ -1480,3 +1482,328 @@ renderTopSongs();
 renderTitles();
 
 renderCompleteRecord();
+
+/* ==============================
+   サーバー保存（Firebase）
+   - データ本体はFirestoreに自動保存
+   - 引き継ぎIDで別環境から復元できる
+   - Firebaseに繋がらない場合はローカルのみで動作
+   ============================== */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD8OALkj7uiV0-Q0Lp0jB_ma1Jf5W9q0C8",
+  authDomain: "yorushika-gacha.firebaseapp.com",
+  projectId: "yorushika-gacha",
+  storageBucket: "yorushika-gacha.firebasestorage.app",
+  messagingSenderId: "562343730196",
+  appId: "1:562343730196:web:33d0cf099abf3d8ff21b01"
+};
+
+let cloudDb = null;
+
+let cloudUid = null;
+
+let cloudReady = false;
+
+let cloudSaveTimer = null;
+
+function scheduleCloudSave(){
+
+  if(!cloudReady){
+    return;
+  }
+
+  if(cloudSaveTimer){
+    clearTimeout(cloudSaveTimer);
+  }
+
+  cloudSaveTimer = setTimeout(
+    cloudSave,
+    800
+  );
+
+}
+
+function cloudSave(){
+
+  if(!cloudReady || !cloudDb || !cloudUid){
+    return;
+  }
+
+  const payload = {
+    dataJson: JSON.stringify(data),
+    playerName:
+      localStorage.getItem(PLAYER_NAME_KEY) || "",
+    updatedAt:
+      firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  cloudDb
+    .collection("players")
+    .doc(cloudUid)
+    .set(payload)
+    .catch(()=>{});
+
+}
+
+function mergeData(local, remote){
+
+  if(!remote){
+    return local;
+  }
+
+  if(!local){
+    return remote;
+  }
+
+  const merged = {
+    owned: {},
+    titles: [],
+    lastDate: local.lastDate || "",
+    dailyCount: local.dailyCount || 0,
+    completeDate: null,
+    completePulls: null
+  };
+
+  const songNames = new Set([
+    ...Object.keys(local.owned || {}),
+    ...Object.keys(remote.owned || {})
+  ]);
+
+  songNames.forEach(song=>{
+
+    const l = (local.owned || {})[song];
+    const r = (remote.owned || {})[song];
+
+    if(l && r){
+      merged.owned[song] = {
+        count: Math.max(l.count, r.count),
+        firstDate:
+          (l.firstDate < r.firstDate)
+            ? l.firstDate
+            : r.firstDate
+      };
+    }else{
+      merged.owned[song] = l || r;
+    }
+
+  });
+
+  const titleMap = {};
+
+  [...(local.titles || []), ...(remote.titles || [])]
+    .forEach(t=>{
+      if(t && t.name){
+        if(
+          !titleMap[t.name] ||
+          (t.date && titleMap[t.name].date &&
+           t.date < titleMap[t.name].date)
+        ){
+          titleMap[t.name] = t;
+        }
+      }
+    });
+
+  merged.titles = Object.values(titleMap);
+
+  if(
+    remote.lastDate &&
+    remote.lastDate > merged.lastDate
+  ){
+    merged.lastDate = remote.lastDate;
+    merged.dailyCount = remote.dailyCount || 0;
+  }
+
+  const dates = [
+    local.completeDate,
+    remote.completeDate
+  ].filter(Boolean).sort();
+
+  if(dates.length){
+    merged.completeDate = dates[0];
+    merged.completePulls =
+      Object.values(merged.owned)
+        .reduce((sum, s)=> sum + s.count, 0);
+  }
+
+  return merged;
+
+}
+
+function applyData(newData){
+
+  data = newData;
+
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(data)
+  );
+
+  updateStatus();
+  renderCollection();
+  renderTopSongs();
+  renderTitles();
+  renderCompleteRecord();
+
+}
+
+function startCloudSync(){
+
+  if(typeof firebase === "undefined"){
+    return;
+  }
+
+  try{
+
+    firebase.initializeApp(firebaseConfig);
+
+    cloudDb = firebase.firestore();
+
+    firebase.auth().onAuthStateChanged(user=>{
+
+      if(!user){
+
+        firebase.auth()
+          .signInAnonymously()
+          .catch(()=>{});
+
+        return;
+
+      }
+
+      cloudUid = user.uid;
+      cloudReady = true;
+
+      const transferIdEl =
+        document.getElementById("transferId");
+
+      if(transferIdEl){
+        transferIdEl.textContent =
+          `引き継ぎID：${cloudUid}`;
+      }
+
+      cloudDb
+        .collection("players")
+        .doc(cloudUid)
+        .get()
+        .then(doc=>{
+
+          if(doc.exists){
+
+            const remote = JSON.parse(
+              doc.data().dataJson || "null"
+            );
+
+            const remoteName =
+              doc.data().playerName || "";
+
+            if(
+              remoteName &&
+              !localStorage.getItem(PLAYER_NAME_KEY)
+            ){
+              localStorage.setItem(
+                PLAYER_NAME_KEY,
+                remoteName
+              );
+              loadPlayerName();
+            }
+
+            const localOwned =
+              Object.keys(data.owned || {}).length;
+
+            const remoteOwned =
+              remote
+                ? Object.keys(remote.owned || {}).length
+                : 0;
+
+            if(remoteOwned > 0 && localOwned === 0){
+              applyData(remote);
+            }else if(
+              remoteOwned > 0 &&
+              JSON.stringify(remote) !== JSON.stringify(data)
+            ){
+              applyData(mergeData(data, remote));
+            }
+
+          }
+
+          cloudSave();
+
+        })
+        .catch(()=>{});
+
+    });
+
+  }catch(e){
+    // Firebaseが使えない環境ではローカルのみで続行
+  }
+
+}
+
+const transferBtn =
+document.getElementById("transferBtn");
+
+if(transferBtn){
+
+  transferBtn.addEventListener(
+    "click",
+    ()=>{
+
+      const input =
+        document.getElementById("transferInput");
+
+      const targetId =
+        (input.value || "").trim();
+
+      if(!targetId){
+        alert("引き継ぎIDを入力してください");
+        return;
+      }
+
+      if(!cloudReady || !cloudDb){
+        alert("サーバーに接続できていません。通信環境を確認してください");
+        return;
+      }
+
+      if(targetId === cloudUid){
+        alert("このIDは現在のデータと同じです");
+        return;
+      }
+
+      cloudDb
+        .collection("players")
+        .doc(targetId)
+        .get()
+        .then(doc=>{
+
+          if(!doc.exists){
+            alert("その引き継ぎIDのデータが見つかりませんでした");
+            return;
+          }
+
+          const remote = JSON.parse(
+            doc.data().dataJson || "null"
+          );
+
+          if(!remote){
+            alert("データの読み込みに失敗しました");
+            return;
+          }
+
+          applyData(mergeData(data, remote));
+
+          cloudSave();
+
+          alert("引き継ぎが完了しました");
+
+        })
+        .catch(()=>{
+          alert("引き継ぎに失敗しました。通信環境を確認してください");
+        });
+
+    }
+  );
+
+}
+
+startCloudSync();
