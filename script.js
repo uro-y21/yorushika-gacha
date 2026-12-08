@@ -1332,11 +1332,13 @@ saveData();
 
   // 全称号を順番に並べ、
   // 未開放は「???」で表示する。
-  // 章コンプリートは一覧には出さない
-  // （幻燈カード内に内訳を表示）
+  // 両章が揃って幻燈が完成したら、
+  // 章カードは幻燈に統合され消える
+  const gentoOwned = !!ownedMap["幻燈"];
+
   TITLE_ORDER.forEach(name=>{
 
-    if(isChapterTitle(name)){
+    if(isChapterTitle(name) && gentoOwned){
       return;
     }
 
@@ -1361,12 +1363,12 @@ saveData();
   });
 
   // 順序リストにない称号は末尾に
-  // （章コンプリートは除く）
+  // （幻燈完成後の章コンプリートは除く）
   data.titles.forEach(t=>{
 
     if(
       !TITLE_ORDER.includes(t.name) &&
-      !isChapterTitle(t.name)
+      !(isChapterTitle(t.name) && gentoOwned)
     ){
       addCard(t);
     }
