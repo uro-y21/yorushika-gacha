@@ -219,6 +219,9 @@ data.titles.forEach(title=>{
   title.name = title.name
     .replace(/\s*完成$/,"");
 
+  title.name =
+    normalizeTitleName(title.name);
+
   fixedTitles[title.name] = title;
 
 });
@@ -738,37 +741,6 @@ const TITLE_SETS = {
     "嘘月"
   ],
 
-  "夏の肖像":[
-    "夏の肖像",
-    "都落ち",
-    "ブレーメン",
-    "チノカテ",
-    "雪国",
-    "月に吠える",
-    "451",
-    "パドドゥ",
-    "又三郎",
-    "靴の花火(Re-Recording)",
-    "老人と海",
-    "さよならモルテン",
-    "いさな",
-    "左右盲",
-    "アルジャーノン"
-  ],
-
-  "踊る動物":[
-    "第一夜",
-    "第二夜",
-    "第三夜",
-    "第四夜",
-    "第五夜",
-    "第六夜",
-    "第七夜",
-    "第八夜",
-    "第九夜",
-    "第十夜"
-  ],
-
   "二人称":[
     "早朝、郵便受け",
     "雲になる",
@@ -796,6 +768,70 @@ const TITLE_SETS = {
 
 };
 
+// 幻燈の章。
+// アルバムコンプリートとは別枠の
+// 「章コンプリート」として扱い、
+// 両章が揃うとアルバム「幻燈」が完成する
+const CHAPTER_SETS = {
+
+  "第1章：夏の肖像":[
+    "夏の肖像",
+    "都落ち",
+    "ブレーメン",
+    "チノカテ",
+    "雪国",
+    "月に吠える",
+    "451",
+    "パドドゥ",
+    "又三郎",
+    "靴の花火(Re-Recording)",
+    "老人と海",
+    "さよならモルテン",
+    "いさな",
+    "左右盲",
+    "アルジャーノン"
+  ],
+
+  "第2章：踊る動物":[
+    "第一夜",
+    "第二夜",
+    "第三夜",
+    "第四夜",
+    "第五夜",
+    "第六夜",
+    "第七夜",
+    "第八夜",
+    "第九夜",
+    "第十夜"
+  ]
+
+};
+
+function isChapterTitle(name){
+
+  return Object.prototype.hasOwnProperty.call(
+    CHAPTER_SETS,
+    name
+  );
+
+}
+
+// 旧称号名（夏の肖像／踊る動物）を
+// 章コンプリート名へ移行する
+function normalizeTitleName(name){
+
+  if(name === "夏の肖像"){
+    return "第1章：夏の肖像";
+  }
+
+  if(name === "踊る動物"){
+    return "第2章：踊る動物";
+  }
+
+  return name;
+
+}
+
 function isAllComplete(){
 
   return SONGS.every(
@@ -818,13 +854,24 @@ function checkTitles(){
     }
   }
 
-if(
-  unlocked.includes("夏の肖像") &&
-  unlocked.includes("踊る動物")
-){
-  unlocked.push("幻燈");
-}
-  
+  for(const [title,songs] of Object.entries(CHAPTER_SETS)){
+
+    const complete =
+      songs.every(song => data.owned[song]);
+
+    if(complete){
+      unlocked.push(title);
+    }
+  }
+
+  // 両章が揃ったらアルバム「幻燈」完成
+  if(
+    unlocked.includes("第1章：夏の肖像") &&
+    unlocked.includes("第2章：踊る動物")
+  ){
+    unlocked.push("幻燈");
+  }
+
   return unlocked;
 }
 
@@ -1051,7 +1098,21 @@ saveData();
 
   titleList.innerHTML = "";
 
-  data.titles.forEach(title=>{
+  const addHeading = (text)=>{
+
+    const h =
+    document.createElement("div");
+
+    h.className =
+    "title-group-heading";
+
+    h.textContent = text;
+
+    titleList.appendChild(h);
+
+  };
+
+  const addCard = (title)=>{
 
     const div =
     document.createElement("div");
@@ -1071,11 +1132,11 @@ saveData();
     </div>
 
     <div class="gento-sub">
-      第一章:夏の肖像
+      第1章：夏の肖像
     </div>
 
     <div class="gento-sub">
-      第二章:踊る動物
+      第2章：踊る動物
     </div>
   `;
 
@@ -1093,7 +1154,33 @@ saveData();
 
     titleList.appendChild(div);
 
-  });
+  };
+
+  const albumTitles =
+    data.titles.filter(
+      t => !isChapterTitle(t.name)
+    );
+
+  const chapterTitles =
+    data.titles.filter(
+      t => isChapterTitle(t.name)
+    );
+
+  if(albumTitles.length){
+
+    addHeading("アルバムコンプリート");
+
+    albumTitles.forEach(addCard);
+
+  }
+
+  if(chapterTitles.length){
+
+    addHeading("章コンプリート");
+
+    chapterTitles.forEach(addCard);
+
+  }
 
 }
 
@@ -1166,7 +1253,8 @@ function showTitleDetail(title){
   }else{
 
     const songs =
-    TITLE_SETS[title.name];
+    TITLE_SETS[title.name] ||
+    CHAPTER_SETS[title.name];
 
     if(songs){
 
@@ -1181,9 +1269,13 @@ function showTitleDetail(title){
 
 }
 
+  const kindLabel =
+    isChapterTitle(title.name)
+      ? "章コンプリート"
+      : "アルバム完成";
 
   detailBody.innerHTML = `
-    アルバム完成<br><br>
+    ${kindLabel}<br><br>
 
     完成日時：
     ${completeDate || "不明"}
@@ -1200,12 +1292,12 @@ function getGentoDate(){
 
   const natsu =
   getAlbumCompleteDate(
-    TITLE_SETS["夏の肖像"]
+    CHAPTER_SETS["第1章：夏の肖像"]
   );
 
   const odoru =
   getAlbumCompleteDate(
-    TITLE_SETS["踊る動物"]
+    CHAPTER_SETS["第2章：踊る動物"]
   );
 
   if(!natsu) return odoru;
@@ -1230,7 +1322,9 @@ async function showTitleUnlock(title){
   );
 
   titleName.textContent =
-`${title} 完成！`;
+    isChapterTitle(title)
+      ? `${title} コンプリート！`
+      : `${title} 完成！`;
 
   popup.classList.remove(
     "hidden"
@@ -1936,6 +2030,30 @@ function mergeData(local, remote){
 function applyData(newData){
 
   data = newData;
+
+  if(Array.isArray(data.titles)){
+
+    const titleMap = {};
+
+    data.titles.forEach(t=>{
+
+      if(t && t.name){
+
+        t.name =
+          normalizeTitleName(t.name);
+
+        if(!titleMap[t.name]){
+          titleMap[t.name] = t;
+        }
+
+      }
+
+    });
+
+    data.titles =
+      Object.values(titleMap);
+
+  }
 
   if(!Array.isArray(data.completions)){
     data.completions = [];
