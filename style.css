@@ -878,3 +878,9 @@ font-weight:bold;
 margin:12px 0 4px;
 opacity:.85;
 }
+
+/* 幻燈の章コンプリート用 */
+.chapter-card{
+border-color:#7a5aa0;
+background:#241d2e;
+}
