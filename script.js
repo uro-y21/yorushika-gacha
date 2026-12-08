@@ -402,12 +402,12 @@ function playSongEffect(song){
     "爆弾魔",
     "爆弾魔(Re-Recording)"
   ].includes(song)){
-    bombEffect();
+    fireworkEffect(0);
     return;
   }
 }
 
-function fireworkEffect(){
+function fireworkEffect(fixedHue){
 
   const centerX = window.innerWidth / 2;
   const centerY = window.innerHeight / 2;
@@ -438,8 +438,22 @@ function fireworkEffect(){
       Math.sin(angle)*distance+"px"
     );
 
-    dot.style.background =
+    if(typeof fixedHue === "number"){
+
+      // 色指定あり（例：爆弾魔は赤）
+      const hue =
+        (fixedHue + Math.random()*24 - 12 + 360)
+        % 360;
+
+      dot.style.background =
+`hsl(${hue},100%,60%)`;
+
+    }else{
+
+      dot.style.background =
 `hsl(${Math.random()*360},100%,70%)`;
+
+    }
     document.body.appendChild(dot);
 
     setTimeout(()=>dot.remove(),1500);
