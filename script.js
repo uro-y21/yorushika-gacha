@@ -1890,6 +1890,33 @@ modal.classList.add(
 }
 );
 
+const collectionBody =
+document.getElementById(
+"collectionBody"
+);
+
+const toggleCollectionBtn =
+document.getElementById(
+"toggleCollectionBtn"
+);
+
+toggleCollectionBtn.addEventListener(
+"click",
+()=>{
+
+  const closed =
+  collectionBody.classList.toggle(
+    "closed"
+  );
+
+  toggleCollectionBtn.textContent =
+  closed
+    ? "図鑑を開く ▼"
+    : "図鑑を閉じる ▲";
+
+}
+);
+
 document
 .getElementById(
 "showAllBtn"
