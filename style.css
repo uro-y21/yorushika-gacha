@@ -242,14 +242,23 @@ h1{
 .player-section{
 
     display:flex;
+    flex-direction:column;
     gap:10px;
     margin-bottom:20px;
+
+}
+
+.name-row{
+
+    display:flex;
+    gap:10px;
 
 }
 
 #playerName{
 
     flex:1;
+    min-width:0;
     padding:10px;
     border:none;
     border-radius:8px;
