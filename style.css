@@ -667,7 +667,7 @@ to{
 
   display:grid;
   grid-template-columns:
-  repeat(auto-fill,minmax(180px,1fr));
+  1fr;
 
   gap:12px;
   margin-top:15px;
@@ -704,8 +704,6 @@ to{
 /* 🌕 幻燈専用 */
 
 .gento-card{
-
-  grid-column:span 2;
 
   min-height:160px;
 
