@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ヨルシカ図鑑ガチャ</title>
 
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 
 <meta name="theme-color" content="#111111">
 
@@ -96,7 +96,7 @@
 
     <br><br>
 
-    <h2>コンプリート一覧</h2>
+    <h2>アルバム</h2>
 
         <br>
 
@@ -122,6 +122,12 @@
 
     <h2>図鑑</h2>
 
+    <button id="toggleCollectionBtn" class="collection-toggle">
+        図鑑を開く ▼
+    </button>
+
+    <div id="collectionBody" class="closed">
+
     <div class="collection-controls">
 
         <button id="showAllBtn">
@@ -139,6 +145,8 @@
     </div>
 
     <div id="collectionGrid">
+
+    </div>
 
     </div>
 
@@ -214,7 +222,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
     
 </body>
 </html>
