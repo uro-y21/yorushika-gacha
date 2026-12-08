@@ -128,10 +128,25 @@ const SONGS = [
 
 ];
 
-const STORAGE_KEY = "yorushika_gacha";
+const DEBUG_MODE = !!window.DEBUG_MODE;
+
+const STORAGE_KEY = DEBUG_MODE
+  ? "yorushika_gacha_debug"
+  : "yorushika_gacha";
 
 const PLAYER_NAME_KEY =
 "yorushika_player_name";
+
+// クラウド同期の状態。
+// saveData()から参照されるため、
+// ファイル上部で宣言しておく
+let cloudDb = null;
+
+let cloudUid = null;
+
+let cloudReady = false;
+
+let cloudSaveTimer = null;
 
 let data;
 
@@ -178,6 +193,10 @@ if(!data.completePulls){
   data.completePulls = null;
 }
 
+if(!Array.isArray(data.completions)){
+  data.completions = [];
+}
+
 const fixedTitles = {};
 
 data.titles.forEach(title=>{
@@ -207,6 +226,14 @@ data.titles.forEach(title=>{
 data.titles = Object.values(fixedTitles);
 
 saveData();
+
+// 既存のコンプリート済みデータに
+// 履歴がなければ作る
+if(recordCompletionIfNeeded(data.completeDate)){
+
+  saveData();
+
+}
 
 const gachaBtn =
 document.getElementById("gachaBtn");
@@ -300,7 +327,14 @@ data.lastDate === todayString()
 :
 0;
 
-if(count >= 20){
+if(DEBUG_MODE){
+
+remaining.textContent =
+"残り ∞ 回（デバッグ）";
+
+gachaBtn.disabled = false;
+
+}else if(count >= 20){
 
 remaining.textContent =
 "本日のガチャ終了";
@@ -850,6 +884,66 @@ async function showCompletePopup(){
 
 }
 
+function formatDotDate(iso){
+
+  if(!iso){
+    return "";
+  }
+
+  const p = String(iso).split("-");
+
+  if(p.length !== 3){
+    return iso;
+  }
+
+  return Number(p[0]) + "." +
+         Number(p[1]) + "." +
+         Number(p[2]);
+
+}
+
+// 全曲コンプリートの履歴に、
+// 現在の全曲数での達成がなければ追加する
+function recordCompletionIfNeeded(dateForEntry){
+
+  if(!isAllComplete()){
+    return false;
+  }
+
+  if(!Array.isArray(data.completions)){
+    data.completions = [];
+  }
+
+  const exists = data.completions.some(
+    c => c.songCount === SONGS.length
+  );
+
+  if(exists){
+    return false;
+  }
+
+  data.completions.push({
+    date:
+      dateForEntry ||
+      data.completeDate ||
+      todayString(),
+    songCount: SONGS.length,
+    pulls:
+      Object.values(data.owned)
+        .reduce(
+          (sum,s)=> sum + s.count,
+          0
+        )
+  });
+
+  data.completions.sort((a,b)=>{
+    return a.date < b.date ? -1 : 1;
+  });
+
+  return true;
+
+}
+
 function renderCompleteRecord(){
 
   const el =
@@ -858,6 +952,27 @@ function renderCompleteRecord(){
   );
 
   if(!el) return;
+
+  const history =
+    Array.isArray(data.completions)
+      ? data.completions
+      : [];
+
+  if(history.length){
+
+    el.innerHTML = history
+      .map(c =>
+        `<div class="complete-history-row">` +
+        `${formatDotDate(c.date)}` +
+        `　${c.songCount}/${c.songCount}` +
+        ` コンプリート👑` +
+        `</div>`
+      )
+      .join("");
+
+    return;
+
+  }
 
   if(data.completeDate){
 
@@ -1198,8 +1313,8 @@ async function runGacha(){
     data.dailyCount = 0;
   }
 
-  // 1日20回制限
-  if(data.dailyCount >= 20){
+  // 1日20回制限（デバッグモードでは無制限）
+  if(!DEBUG_MODE && data.dailyCount >= 20){
     updateStatus();
     return;
   }
@@ -1271,6 +1386,8 @@ if(
   await showCompletePopup();
 
 }
+
+recordCompletionIfNeeded(todayString());
 
 saveData();
 
@@ -1500,14 +1617,6 @@ const firebaseConfig = {
   appId: "1:562343730196:web:33d0cf099abf3d8ff21b01"
 };
 
-let cloudDb = null;
-
-let cloudUid = null;
-
-let cloudReady = false;
-
-let cloudSaveTimer = null;
-
 function scheduleCloudSave(){
 
   if(!cloudReady){
@@ -1558,13 +1667,21 @@ function maybeRegisterCompletion(){
     return;
   }
 
-  if(!isAllComplete() || !data.completeDate){
+  if(!isAllComplete()){
+    return;
+  }
+
+  const entry = (data.completions || []).find(
+    c => c.songCount === SONGS.length
+  );
+
+  if(!entry){
     return;
   }
 
   const key =
-    data.completeDate + "/" +
-    data.completePulls + "/" +
+    entry.date + "/" +
+    entry.pulls + "/" +
     SONGS.length + "/" +
     (localStorage.getItem(PLAYER_NAME_KEY) || "");
 
@@ -1580,8 +1697,8 @@ function maybeRegisterCompletion(){
     .set({
       playerName:
         localStorage.getItem(PLAYER_NAME_KEY) || "",
-      completeDate: data.completeDate,
-      completePulls: data.completePulls,
+      completeDate: entry.date,
+      completePulls: entry.pulls,
       songCount: SONGS.length,
       updatedAt:
         firebase.firestore.FieldValue.serverTimestamp()
@@ -1689,7 +1806,8 @@ function mergeData(local, remote){
     lastDate: local.lastDate || "",
     dailyCount: local.dailyCount || 0,
     completeDate: null,
-    completePulls: null
+    completePulls: null,
+    completions: []
   };
 
   const songNames = new Set([
@@ -1753,6 +1871,25 @@ function mergeData(local, remote){
         .reduce((sum, s)=> sum + s.count, 0);
   }
 
+  const compMap = {};
+
+  [...(local.completions || []),
+   ...(remote.completions || [])]
+    .forEach(c=>{
+      if(c && c.songCount){
+        if(
+          !compMap[c.songCount] ||
+          c.date < compMap[c.songCount].date
+        ){
+          compMap[c.songCount] = c;
+        }
+      }
+    });
+
+  merged.completions =
+    Object.values(compMap)
+      .sort((a,b)=> a.date < b.date ? -1 : 1);
+
   return merged;
 
 }
@@ -1760,6 +1897,12 @@ function mergeData(local, remote){
 function applyData(newData){
 
   data = newData;
+
+  if(!Array.isArray(data.completions)){
+    data.completions = [];
+  }
+
+  recordCompletionIfNeeded(data.completeDate);
 
   localStorage.setItem(
     STORAGE_KEY,
@@ -1775,6 +1918,12 @@ function applyData(newData){
 }
 
 function startCloudSync(){
+
+  // デバッグモードでは本番データに
+  // 一切触れない
+  if(DEBUG_MODE){
+    return;
+  }
 
   if(typeof firebase === "undefined"){
     return;
