@@ -296,7 +296,7 @@ function displayQuestion(key, countIt){
   updateUndoBtn();
 }
 function updateUndoBtn(){
-  document.querySelectorAll(".undoBtn").forEach(b=>{ b.disabled = history.length === 0; });
+  document.querySelectorAll(".undoBtn").forEach(b=>{ b.style.display = history.length === 0 ? "none" : ""; });
 }
 function undo(){
   const snap = history.pop();
