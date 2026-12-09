@@ -342,7 +342,7 @@ function showGiveup(list){
       const b = document.createElement("button");
       b.textContent = s.name;
       b.addEventListener("click", ()=>{
-        if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "miss", song: s.name, questions: asked, path: answerLog, wrong: wrongGuesses }); }
+        if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "miss" }); }
         resultText.textContent = "正解は\u300c" + s.name + "\u300dでした！";
         showTriviaNote(s);
         hideAll();
@@ -388,7 +388,7 @@ function showTriviaNote(song){
 }
 
 document.getElementById("hitBtn").addEventListener("click", ()=>{
-  if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "hit", song: currentGuess.name, questions: asked, path: answerLog, wrong: wrongGuesses }); }
+  if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "hit" }); }
   resultText.textContent = "\u300c" + currentGuess.name + "\u300d、的中です！\uD83C\uDF89（" + asked + "問で到達）";
   showTriviaNote(currentGuess);
   hideAll();
