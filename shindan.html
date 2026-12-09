@@ -241,6 +241,42 @@ choices:[
 }
 ];
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD8OALkj7uiV0-Q0Lp0jB_ma1Jf5W9q0C8",
+  authDomain: "yorushika-gacha.firebaseapp.com",
+  projectId: "yorushika-gacha",
+  storageBucket: "yorushika-gacha.firebasestorage.app",
+  messagingSenderId: "562343730196",
+  appId: "1:562343730196:web:33d0cf099abf3d8ff21b01"
+};
+let _playDb = null, _playReady = null;
+function _initPlayLog(){
+  if(_playReady) return _playReady;
+  _playReady = new Promise(res=>{
+    try{
+      if(!window.firebase) return res(null);
+      if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      _playDb = firebase.firestore();
+      firebase.auth().onAuthStateChanged(u=>{ if(u) res(_playDb); });
+      firebase.auth().signInAnonymously().catch(()=>res(null));
+    }catch(e){ res(null); }
+  });
+  return _playReady;
+}
+function logPlay(data){
+  try{
+    _initPlayLog().then(db=>{
+      if(!db) return;
+      const doc = Object.assign({}, data, { at: firebase.firestore.FieldValue.serverTimestamp() });
+      db.collection("plays").add(doc).catch(()=>{});
+    }).catch(()=>{});
+  }catch(e){}
+}
+</script>
 <script>
 // 全曲のテーマベクトル [光影, 静激, 未来過去, 結孤] と一言コメント
 const SONGS_D = [
@@ -347,6 +383,7 @@ const SONGS_D = [
 
 let current = 0;
 let score = [0,0,0,0];
+let answerIdx = [];
 let resultSongName = "";
 
 const startArea = document.getElementById("startArea");
@@ -362,6 +399,7 @@ document.getElementById("startBtn").addEventListener("click", ()=>{
   quizArea.classList.remove("hidden");
   current = 0;
   score = [0,0,0,0];
+  answerIdx = [];
   renderQuestion();
 });
 
@@ -370,11 +408,12 @@ function renderQuestion(){
   progressText.textContent = "Q" + (current+1) + " / " + QUESTIONS.length;
   questionText.textContent = q.q;
   choicesEl.innerHTML = "";
-  q.choices.forEach(c=>{
+  q.choices.forEach((c, ci)=>{
     const btn = document.createElement("button");
     btn.className = "choice-btn";
     btn.textContent = c[0];
     btn.addEventListener("click", ()=>{
+      answerIdx.push(ci);
       for(let i=0;i<4;i++){ score[i] += c[1][i]; }
       current++;
       if(current < QUESTIONS.length){
@@ -414,6 +453,7 @@ function showResult(){
   });
   best = ties[Math.floor(Math.random()*ties.length)];
   resultSongName = best[0];
+  logPlay({ type: "shindan", song: resultSongName, answers: answerIdx.slice(), norm: norm.map(v=>Math.round(v*100)/100) });
   document.getElementById("resultSong").textContent = "「" + best[0] + "」";
   document.getElementById("resultComment").textContent = best[5];
   resultArea.classList.remove("hidden");
@@ -430,6 +470,7 @@ document.getElementById("retryBtn").addEventListener("click", ()=>{
   quizArea.classList.remove("hidden");
   current = 0;
   score = [0,0,0,0];
+  answerIdx = [];
   renderQuestion();
 });
 </script>
