@@ -150,13 +150,46 @@ function chooseQuestion(cands, used){
   });
   return { key: bestKey, gain: bestGain };
 }
+const SUBJECTIVE = new Set(["bright","dark","intense","calm","past","future","kimi","solo","summer","fireworks","eerie"]);
+function weightOf(key){ return SUBJECTIVE.has(key) ? 1 : 3; }
+function applyAnswer(scores, key, val){
+  if(val === null) return;
+  const w = weightOf(key);
+  SONGS_A.forEach(s=>{ scores.set(s, scores.get(s) + (featVal(s, key) === val ? w : -w)); });
+}
+function rankedList(scores){
+  return SONGS_A.slice().sort((a,b)=> scores.get(b) - scores.get(a));
+}
+function plausibleSet(scores){
+  const r = rankedList(scores);
+  const top = scores.get(r[0]);
+  return r.filter(s=> top - scores.get(s) <= 4);
+}
+function chooseQuestionByScore(scores, used){
+  const plaus = plausibleSet(scores);
+  let bestKey = null, bestGain = 0;
+  QUESTIONS_A.forEach(([key])=>{
+    if(used.has(key)) return;
+    let g = entropyGain(plaus, key);
+    if(SUBJECTIVE.has(key)) g *= 0.7;
+    if(g > bestGain){ bestGain = g; bestKey = key; }
+  });
+  return { key: bestKey, gain: bestGain };
+}
+function shouldGuess(scores, asked){
+  const r = rankedList(scores);
+  const top = scores.get(r[0]);
+  if(top <= -9999) return false;
+  if(asked >= 30) return true;
+  if(r.length > 1 && asked >= 6 && top >= 8 && top - scores.get(r[1]) >= 5) return true;
+  return false;
+}
 // ==== ここからUI ====
-let cands = [];
+let scores = new Map();
 let used = new Set();
 let asked = 0;
 let currentKey = null;
 let currentGuess = null;
-const MAXQ = 15;
 
 const startArea = document.getElementById("startArea");
 const quizArea = document.getElementById("quizArea");
@@ -173,40 +206,39 @@ function hideAll(){
   [startArea, quizArea, guessArea, resultArea, giveupArea].forEach(el=>el.classList.add("hidden"));
 }
 function startGame(){
-  cands = SONGS_A.slice();
+  scores = new Map(SONGS_A.map(s=>[s, 0]));
   used = new Set();
   asked = 0;
   nextStep();
 }
 function nextStep(){
   hideAll();
-  if(cands.length === 0){ showGiveup([]); return; }
-  if(cands.length === 1 || asked >= MAXQ){ makeGuess(); return; }
-  const { key, gain } = chooseQuestion(cands, used);
-  if(!key || (gain < 0.2 && cands.length <= 6)){ makeGuess(); return; }
+  const r = rankedList(scores);
+  if(scores.get(r[0]) <= -9999){ showGiveup([]); return; }
+  if(shouldGuess(scores, asked)){ makeGuess(); return; }
+  const { key } = chooseQuestionByScore(scores, used);
+  if(!key){ makeGuess(); return; }
   currentKey = key;
   asked++;
-  qMeta.textContent = "質問 " + asked + " ・ 残り候補 " + cands.length + " 曲";
+  qMeta.textContent = "質問 " + asked + " ・ 有力候補 " + plausibleSet(scores).length + " 曲";
   qText.textContent = QUESTIONS_A.find(q=>q[0]===key)[1];
   quizArea.classList.remove("hidden");
 }
 function answer(val){ // val: true / false / null(わからない)
   used.add(currentKey);
-  if(val !== null){
-    cands = cands.filter(s=> featVal(s, currentKey) === val);
-  }
+  applyAnswer(scores, currentKey, val);
   nextStep();
 }
 function makeGuess(){
-  currentGuess = cands[0];
+  currentGuess = rankedList(scores)[0];
   hideAll();
-  guessName.textContent = "「" + currentGuess.name + "」";
+  guessName.textContent = "\u300c" + currentGuess.name + "\u300d";
   guessArea.classList.remove("hidden");
 }
 function showGiveup(list){
   hideAll();
   giveupList.innerHTML = "";
-  const show = list.length ? list : cands;
+  const show = list.length ? list : rankedList(scores).filter(s=> scores.get(s) > -9999).slice(0, 12);
   if(show.length === 0){
     giveupList.innerHTML = "<span>候補が残りませんでした…答えがデータと食い違っているかもしれません。</span>";
   } else {
@@ -214,7 +246,7 @@ function showGiveup(list){
       const b = document.createElement("button");
       b.textContent = s.name;
       b.addEventListener("click", ()=>{
-        resultText.textContent = "正解は「" + s.name + "」でした！";
+        resultText.textContent = "正解は\u300c" + s.name + "\u300dでした！";
         hideAll();
         resultArea.classList.remove("hidden");
       });
@@ -229,20 +261,19 @@ document.getElementById("yesBtn").addEventListener("click", ()=>answer(true));
 document.getElementById("noBtn").addEventListener("click", ()=>answer(false));
 document.getElementById("unknownBtn").addEventListener("click", ()=>answer(null));
 document.getElementById("hitBtn").addEventListener("click", ()=>{
-  resultText.textContent = "「" + currentGuess.name + "」、的中です！🎉（" + asked + "問で到達）";
+  resultText.textContent = "\u300c" + currentGuess.name + "\u300d、的中です！\uD83C\uDF89（" + asked + "問で到達）";
   hideAll();
   resultArea.classList.remove("hidden");
 });
 document.getElementById("missBtn").addEventListener("click", ()=>{
-  cands = cands.filter(s=> s !== currentGuess);
-  if(cands.length === 0){ showGiveup([]); return; }
-  if(asked >= MAXQ + 3){ showGiveup(cands.slice(0, 12)); return; }
+  scores.set(currentGuess, -99999);
+  if(asked >= 33){ showGiveup(rankedList(scores).filter(s=> scores.get(s) > -9999).slice(0, 12)); return; }
   nextStep();
 });
 document.getElementById("retryBtn").addEventListener("click", startGame);
 document.getElementById("giveupRetryBtn").addEventListener("click", startGame);
 document.getElementById("shareBtn").addEventListener("click", ()=>{
-  const text = "ヨルシカ曲当てゲームで「" + (currentGuess ? currentGuess.name : "") + "」を当ててもらった！ #ヨルシカ";
+  const text = "ヨルシカ曲当てゲームで\u300c" + (currentGuess ? currentGuess.name : "") + "\u300dを当ててもらった！ #ヨルシカ";
   const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(location.href);
   window.open(url, "_blank");
 });
