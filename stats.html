@@ -21,10 +21,15 @@
   <div id="statsArea" class="stats-box"><p>読み込み中…</p></div>
   <p><a href="index.html">← ガチャに戻る</a></p>
 </div>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script>
+<script type="importmap">
+{"imports":{
+  "firebase/app": "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js",
+  "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
+}}
+</script>
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, getCountFromServer } from "firebase/firestore";
 const firebaseConfig = {
   apiKey: "AIzaSyD8OALkj7uiV0-Q0Lp0jB_ma1Jf5W9q0C8",
   authDomain: "yorushika-gacha.firebaseapp.com",
@@ -33,79 +38,45 @@ const firebaseConfig = {
   messagingSenderId: "562343730196",
   appId: "1:562343730196:web:33d0cf099abf3d8ff21b01"
 };
-const QMAP = {"inst": "インスト曲（歌詞のない曲）ですか？", "live": "ライブで演奏されたことがある曲ですか？", "re": "Re-Recording版に関係する曲ですか？", "album:夏草が邪魔をする": "アルバム『夏草が邪魔をする』の曲ですか？", "album:負け犬にアンコールはいらない": "アルバム『負け犬にアンコールはいらない』の曲ですか？", "album:だから僕は音楽を辞めた": "アルバム『だから僕は音楽を辞めた』の曲ですか？", "album:エルマ": "アルバム『エルマ』の曲ですか？", "album:盗作": "アルバム『盗作』の曲ですか？", "album:創作": "EP『創作』の曲ですか？", "album:幻燈": "アルバム『幻燈』の曲ですか？", "album:二人称": "アルバム『二人称』の曲ですか？", "album:シングル": "アルバム未収録のシングル曲ですか？", "bright": "結末に希望が残る曲ですか？", "intense": "疾走感のある曲ですか？", "calm": "曲調は静かですか？", "past": "昔や思い出を歌った曲ですか？", "future": "前向き・未来志向の曲ですか？", "kimi": "特定の誰か（君・あなた）を想う曲ですか？", "solo": "一人の心情を歌った曲ですか？", "summer": "夏の曲ですか？", "t_moon": "タイトルに『月』が入っていますか？", "t_night": "タイトルに『夜』が入っていますか？", "t_flower": "タイトルに『花』が入っていますか？", "t_num": "タイトルに数字が入っていますか？", "t_len2": "タイトルは2文字以上ですか？", "t_len3": "タイトルは3文字以上ですか？", "t_len6": "タイトルは6文字以上ですか？", "t_kata": "タイトルにカタカナが入っていますか？", "t_hira_only": "タイトルはひらがなだけですか？", "t_you": "タイトルに「陽」が入っていますか？", "piano": "ピアノが中心の曲ですか？", "guitar": "ギターが印象的な曲ですか？", "water": "水の音が入っていますか？", "sampling": "環境音やサンプリングが使われていますか？", "whistle": "口笛が入っていますか？", "eerie": "不気味な雰囲気の曲ですか？", "short": "2分未満の短い曲ですか？", "drum": "ドラムが入っていますか？", "tieup": "タイアップ曲（アニメ・映画・ドラマ・CMの主題歌など）ですか？", "novel": "元になった作品（小説・詩・映画など）がある曲ですか？", "kenji": "宮沢賢治の作品がモチーフですか？", "soseki": "夏目漱石の作品がモチーフですか？", "kawabata": "川端康成の作品がモチーフですか？", "wilde": "オスカー・ワイルドの作品がモチーフですか？", "omae": "歌詞に「お前」が出てきますか？", "fireworks": "花火を連想する曲ですか？", "mv": "MV（ミュージックビデオ）がある曲ですか？", "nbuna": "n-bunaがメインボーカルを務める曲ですか？"};
 function esc(t){ const d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
-function ansText(v){ return v === true ? "はい" : (v === false ? "いいえ" : "わからない"); }
 async function load(){
   const area = document.getElementById("statsArea");
   try{
-    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    const snap = await db.collection("plays").orderBy("at", "desc").limit(1000).get();
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const playsCol = collection(db, "plays");
+    const [cShindan, cAki, cHit] = await Promise.all([
+      getCountFromServer(query(playsCol, where("type", "==", "shindan"))),
+      getCountFromServer(query(playsCol, where("type", "==", "akinator"))),
+      getCountFromServer(query(playsCol, where("event", "==", "hit")))
+    ]);
+    const nShindan = cShindan.data().count;
+    const nAki = cAki.data().count;
+    const nHit = cHit.data().count;
+    const snap = await getDocs(query(playsCol, orderBy("at", "desc"), limit(1000)));
     const plays = [];
     snap.forEach(doc=>{ const d = doc.data(); if(!d.test) plays.push(d); });
-    if(plays.length === 0){ area.innerHTML = "<p>まだ記録がありません。</p>"; return; }
     const shindan = plays.filter(p=>p.type === "shindan");
-    const aki = plays.filter(p=>p.type === "akinator");
-    const hits = aki.filter(p=>p.event === "hit");
-    const misses = aki.filter(p=>p.event === "miss");
     let html = "<h3>概要</h3><table>";
-    html += "<tr><td>曲名診断のプレイ数</td><td>" + shindan.length + "</td></tr>";
-    html += "<tr><td>曲当てゲームのプレイ数</td><td>" + aki.length + "</td></tr>";
-    if(aki.length){
-      const avgQ = aki.reduce((s,p)=>s+(p.questions||0),0) / aki.length;
-      const firstTry = hits.filter(p=>!p.wrong || p.wrong.length === 0).length;
-      html += "<tr><td>曲当ての一発的中率（「違う」を押されずに的中）</td><td>" + Math.round(100*firstTry/aki.length) + "%（" + firstTry + "/" + aki.length + "）</td></tr>";
-      html += "<tr><td>曲当ての最終的中率（外した後に的中を含む）</td><td>" + Math.round(100*hits.length/aki.length) + "%（" + hits.length + "/" + aki.length + "）</td></tr>";
-      html += "<tr><td>曲当ての平均質問数</td><td>" + avgQ.toFixed(1) + "</td></tr>";
+    html += "<tr><td>曲名診断のプレイ数</td><td>" + nShindan + "</td></tr>";
+    html += "<tr><td>曲当てゲームのプレイ数</td><td>" + nAki + "</td></tr>";
+    if(nAki){
+      html += "<tr><td>曲当ての的中率</td><td>" + Math.round(100*nHit/nAki) + "%（" + nHit + "/" + nAki + "）</td></tr>";
     }
-    html += "</table>";
-    // 診断結果ランキング
+    html += "</table><p>※プレイ数は全期間の総数です。分布と直近一覧は最新1,000件から集計しています。</p>";
     const counts = {};
     shindan.forEach(p=>{ counts[p.song] = (counts[p.song]||0)+1; });
     const ranking = Object.entries(counts).sort((x,y)=>y[1]-x[1]);
     html += "<h3>診断結果の分布</h3><table>";
     ranking.forEach(([song, c])=>{ html += "<tr><td>" + esc(song) + "</td><td>" + c + " 回</td></tr>"; });
     html += "</table>";
-    // 途中で「違う」と言われたケース（最終的には的中）
-    const recovered = hits.filter(p=>p.wrong && p.wrong.length);
-    if(recovered.length){
-      html += "<h3>途中で「違う」と言われたケース（最終的に的中）</h3>";
-      recovered.forEach(p=>{
-        html += "<div class=\"miss-case\"><div>正解：<b>" + esc(p.song) + "</b>／質問数：" + (p.questions||0) + "／違うと言われた推測：" + p.wrong.map(esc).join("、") + "</div>";
-        if(p.path && p.path.length){
-          html += "<div class=\"path\">" + p.path.map(step=>{
-            const q = QMAP[step.k] || step.k;
-            return esc(q) + " → " + ansText(step.v);
-          }).join("<br>") + "</div>";
-        }
-        html += "</div>";
-      });
-    }
-    // 曲当ての失敗ケース
-    if(misses.length){
-      html += "<h3>曲当てで外れたケース（原因分析用）</h3>";
-      misses.forEach(p=>{
-        html += "<div class=\"miss-case\"><div>正解：<b>" + esc(p.song) + "</b>／質問数：" + (p.questions||0);
-        if(p.wrong && p.wrong.length) html += "／外した推測：" + p.wrong.map(esc).join("、");
-        html += "</div>";
-        if(p.path && p.path.length){
-          html += "<div class=\"path\">" + p.path.map(step=>{
-            const q = QMAP[step.k] || step.k;
-            return esc(q) + " → " + ansText(step.v);
-          }).join("<br>") + "</div>";
-        }
-        html += "</div>";
-      });
-    }
-    // 直近
     html += "<h3>直近のプレイ（最大50件）</h3><table>";
     plays.slice(0, 50).forEach(p=>{
       const t = p.at && p.at.toDate ? p.at.toDate() : null;
       const ts = t ? (t.getFullYear() + "/" + (t.getMonth()+1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0")) : "";
       let kind;
       if(p.type === "shindan") kind = "診断";
-      else if(p.event === "hit") kind = "曲当て・的中" + (p.wrong && p.wrong.length ? "（" + p.wrong.length + "回外し）" : "（一発）");
+      else if(p.event === "hit") kind = "曲当て・的中";
       else kind = "曲当て・外れ";
       html += "<tr><td>" + ts + "</td><td>" + kind + "</td><td>" + esc(p.song) + "</td></tr>";
     });
