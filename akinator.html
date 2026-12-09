@@ -85,8 +85,8 @@ const QUESTIONS_A = [
   ["album:幻燈", "アルバム『幻燈』の曲ですか？"],
   ["album:二人称", "アルバム『二人称』の曲ですか？"],
   ["album:シングル", "アルバム未収録のシングル曲ですか？"],
-  ["bright", "歌詞の内容は明るく、希望がありますか？"],
-  ["dark", "歌詞の内容は暗く、切ないですか？"],
+  ["bright", "結末に希望が残る曲ですか？"],
+  ["dark", "想いが報われず、切ないまま終わる曲ですか？"],
   ["intense", "曲調はアップテンポで激しめですか？"],
   ["calm", "曲調は静かですか？"],
   ["past", "昔や思い出を歌った曲ですか？"],
@@ -98,6 +98,12 @@ const QUESTIONS_A = [
   ["t_night", "タイトルに『夜』が入っていますか？"],
   ["t_flower", "タイトルに『花』が入っていますか？"],
   ["t_num", "タイトルに数字が入っていますか？"],
+  ["t_len2", "タイトルは2文字以上ですか？"],
+  ["t_len3", "タイトルは3文字以上ですか？"],
+  ["t_len6", "タイトルは6文字以上ですか？"],
+  ["t_kata", "タイトルにカタカナが入っていますか？"],
+  ["t_hira_only", "タイトルはひらがなだけですか？"],
+  ["t_you", "タイトルに「陽」が入っていますか？"],
   ["piano", "ピアノが中心の曲ですか？"],
   ["guitar", "ギターが印象的な曲ですか？"],
   ["water", "水の音が入っていますか？"],
@@ -109,6 +115,12 @@ const QUESTIONS_A = [
 ];
 function featVal(song, key){
   if(key.startsWith("album:")) return song.f.album === key.slice(6);
+  if(key === "t_len2") return song.name.length >= 2;
+  if(key === "t_len3") return song.name.length >= 3;
+  if(key === "t_len6") return song.name.length >= 6;
+  if(key === "t_kata") return /[ァ-ヴー]/.test(song.name);
+  if(key === "t_hira_only") return /^[ぁ-んー]+$/.test(song.name);
+  if(key === "t_you") return song.name.indexOf("陽") >= 0;
   return !!song.f[key];
 }
 function entropyGain(cands, key){
