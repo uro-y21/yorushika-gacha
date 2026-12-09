@@ -69,6 +69,10 @@ a{color:#9ad1ff}
         直感で答えてください。
     </p>
     <button id="startBtn" class="big-btn">診断をはじめる</button>
+    <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
+      <h3 style="text-align:center;">みんなの診断結果 TOP10</h3>
+      <ol id="rankingList" style="line-height:1.9; padding-left:2em;"><li>読み込み中…</li></ol>
+    </div>
 </div>
 
 <div id="quizArea" class="hidden">
@@ -464,6 +468,32 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
   const url = "https://uro-y21.github.io/yorushika-gacha/shindan.html";
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url), "_blank");
 });
+
+// みんなの診断結果ランキング（playsコレクションから集計。失敗したら静かに隠す）
+(function loadRanking(){
+  const area = document.getElementById("rankingArea");
+  const list = document.getElementById("rankingList");
+  if(!area || !list || typeof _initPlayLog !== "function"){ if(area) area.style.display = "none"; return; }
+  _initPlayLog().then(db=>{
+    if(!db) throw new Error("no db");
+    return db.collection("plays").orderBy("at", "desc").limit(1000).get();
+  }).then(snap=>{
+    const counts = {};
+    let total = 0;
+    snap.forEach(doc=>{
+      const d = doc.data();
+      if(d.type === "shindan" && d.song){ counts[d.song] = (counts[d.song]||0)+1; total++; }
+    });
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0, 10);
+    if(!top.length){ area.style.display = "none"; return; }
+    list.innerHTML = "";
+    top.forEach(([song, c])=>{
+      const li = document.createElement("li");
+      li.textContent = song + "（" + c + "回）";
+      list.appendChild(li);
+    });
+  }).catch(()=>{ area.style.display = "none"; });
+})();
 
 document.getElementById("retryBtn").addEventListener("click", ()=>{
   resultArea.classList.add("hidden");
