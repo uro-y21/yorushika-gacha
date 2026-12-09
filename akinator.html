@@ -40,6 +40,9 @@
       <button id="noBtn">いいえ</button>
       <button id="unknownBtn">わからない</button>
     </div>
+    <div class="ak-btns">
+      <button class="undoBtn">← 一問戻る</button>
+    </div>
   </div>
 
   <div id="guessArea" class="ak-box hidden">
@@ -48,6 +51,7 @@
     <div class="ak-btns">
       <button id="hitBtn" class="primary">当たり！</button>
       <button id="missBtn">違います</button>
+      <button class="undoBtn">← 一問戻る</button>
     </div>
   </div>
 
@@ -65,6 +69,7 @@
     <div class="ak-q">降参です…。正解はどの曲でしたか？</div>
     <div class="ak-btns" id="giveupList"></div>
     <div class="ak-btns">
+      <button class="undoBtn">← 一問戻る</button>
       <button id="giveupRetryBtn" class="primary">もう一度当てる</button>
     </div>
   </div>
@@ -242,6 +247,7 @@ let albumDecided = false;
 let answerLog = [];
 let wrongGuesses = [];
 let playLogged = false;
+let history = [];
 let currentKey = null;
 let currentGuess = null;
 
@@ -268,6 +274,7 @@ function startGame(){
   wrongGuesses = [];
   playLogged = false;
   novelAnswer = undefined;
+  history = [];
   nextStep();
 }
 function nextStep(){
@@ -277,13 +284,34 @@ function nextStep(){
   if(shouldGuess(scores, asked, used, albumDecided)){ makeGuess(); return; }
   const { key } = chooseQuestionByScore(scores, used, albumDecided);
   if(!key){ makeGuess(); return; }
+  displayQuestion(key, true);
+}
+function displayQuestion(key, countIt){
+  hideAll();
   currentKey = key;
-  asked++;
+  if(countIt) asked++;
   qMeta.textContent = "質問 " + asked + " ・ 有力候補 " + plausibleSet(scores).length + " 曲";
   qText.textContent = QUESTIONS_A.find(q=>q[0]===key)[1];
   quizArea.classList.remove("hidden");
+  updateUndoBtn();
+}
+function updateUndoBtn(){
+  document.querySelectorAll(".undoBtn").forEach(b=>{ b.disabled = history.length === 0; });
+}
+function undo(){
+  const snap = history.pop();
+  if(!snap) return;
+  scores = new Map(snap.scores);
+  used = new Set(snap.used);
+  asked = snap.asked;
+  albumDecided = snap.albumDecided;
+  answerLog.length = snap.answerLogLen;
+  wrongGuesses.length = snap.wrongLen;
+  novelAnswer = snap.novelAnswer;
+  displayQuestion(snap.key, false);
 }
 function answer(val){ // val: true / false / null(わからない)
+  history.push({ scores: new Map(scores), used: new Set(used), asked: asked, albumDecided: albumDecided, answerLogLen: answerLog.length, wrongLen: wrongGuesses.length, novelAnswer: novelAnswer, key: currentKey });
   used.add(currentKey);
   if(currentKey === "novel") novelAnswer = val;
   answerLog.push({ k: currentKey, v: val });
@@ -296,6 +324,7 @@ function makeGuess(){
   hideAll();
   guessName.textContent = "\u300c" + currentGuess.name + "\u300d";
   guessArea.classList.remove("hidden");
+  updateUndoBtn();
 }
 function showGiveup(list){
   hideAll();
@@ -318,9 +347,11 @@ function showGiveup(list){
     });
   }
   giveupArea.classList.remove("hidden");
+  updateUndoBtn();
 }
 
 document.getElementById("startBtn").addEventListener("click", startGame);
+document.querySelectorAll(".undoBtn").forEach(b=>b.addEventListener("click", undo));
 document.getElementById("yesBtn").addEventListener("click", ()=>answer(true));
 document.getElementById("noBtn").addEventListener("click", ()=>answer(false));
 document.getElementById("unknownBtn").addEventListener("click", ()=>answer(null));
