@@ -54,7 +54,9 @@ async function load(){
     html += "<tr><td>曲当てゲームのプレイ数</td><td>" + aki.length + "</td></tr>";
     if(aki.length){
       const avgQ = aki.reduce((s,p)=>s+(p.questions||0),0) / aki.length;
-      html += "<tr><td>曲当ての的中率</td><td>" + Math.round(100*hits.length/aki.length) + "%（" + hits.length + "/" + aki.length + "）</td></tr>";
+      const firstTry = hits.filter(p=>!p.wrong || p.wrong.length === 0).length;
+      html += "<tr><td>曲当ての一発的中率（「違う」を押されずに的中）</td><td>" + Math.round(100*firstTry/aki.length) + "%（" + firstTry + "/" + aki.length + "）</td></tr>";
+      html += "<tr><td>曲当ての最終的中率（外した後に的中を含む）</td><td>" + Math.round(100*hits.length/aki.length) + "%（" + hits.length + "/" + aki.length + "）</td></tr>";
       html += "<tr><td>曲当ての平均質問数</td><td>" + avgQ.toFixed(1) + "</td></tr>";
     }
     html += "</table>";
@@ -101,7 +103,10 @@ async function load(){
     plays.slice(0, 50).forEach(p=>{
       const t = p.at && p.at.toDate ? p.at.toDate() : null;
       const ts = t ? (t.getFullYear() + "/" + (t.getMonth()+1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0")) : "";
-      const kind = p.type === "shindan" ? "診断" : ("曲当て" + (p.event === "hit" ? "・的中" : "・外れ"));
+      let kind;
+      if(p.type === "shindan") kind = "診断";
+      else if(p.event === "hit") kind = "曲当て・的中" + (p.wrong && p.wrong.length ? "（" + p.wrong.length + "回外し）" : "（一発）");
+      else kind = "曲当て・外れ";
       html += "<tr><td>" + ts + "</td><td>" + kind + "</td><td>" + esc(p.song) + "</td></tr>";
     });
     html += "</table>";
