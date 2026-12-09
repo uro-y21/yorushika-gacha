@@ -65,6 +65,21 @@ async function load(){
     html += "<h3>診断結果の分布</h3><table>";
     ranking.forEach(([song, c])=>{ html += "<tr><td>" + esc(song) + "</td><td>" + c + " 回</td></tr>"; });
     html += "</table>";
+    // 途中で「違う」と言われたケース（最終的には的中）
+    const recovered = hits.filter(p=>p.wrong && p.wrong.length);
+    if(recovered.length){
+      html += "<h3>途中で「違う」と言われたケース（最終的に的中）</h3>";
+      recovered.forEach(p=>{
+        html += "<div class=\"miss-case\"><div>正解：<b>" + esc(p.song) + "</b>／質問数：" + (p.questions||0) + "／違うと言われた推測：" + p.wrong.map(esc).join("、") + "</div>";
+        if(p.path && p.path.length){
+          html += "<div class=\"path\">" + p.path.map(step=>{
+            const q = QMAP[step.k] || step.k;
+            return esc(q) + " → " + ansText(step.v);
+          }).join("<br>") + "</div>";
+        }
+        html += "</div>";
+      });
+    }
     // 曲当ての失敗ケース
     if(misses.length){
       html += "<h3>曲当てで外れたケース（原因分析用）</h3>";
