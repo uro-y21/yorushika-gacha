@@ -85,6 +85,11 @@ a{color:#9ad1ff}
     <p>あなたはこの曲です！</p>
     <h2 id="resultSong"></h2>
     <p id="resultComment"></p>
+    <div id="compatArea" style="margin:22px auto 6px; padding:14px 16px; border:1px solid rgba(255,211,77,.45); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#ffd34d;">あなたと相性のいい曲</p>
+      <p id="compatSong" style="font-size:1.25rem; margin:4px 0;"></p>
+      <p id="compatComment" style="line-height:1.7; color:#ddd; margin:4px 0 0;"></p>
+    </div>
     <button id="shareBtn" class="big-btn">Xで結果をシェア</button>
     <button id="retryBtn" class="sub-btn">もう一度診断する</button>
 </div>
@@ -460,6 +465,20 @@ function showResult(){
   logPlay({ type: "shindan", song: resultSongName, answers: answerIdx.slice(), norm: norm.map(v=>Math.round(v*100)/100) });
   document.getElementById("resultSong").textContent = "「" + best[0] + "」";
   document.getElementById("resultComment").textContent = best[5];
+  // 相性のいい曲: 静激・未来過去は近いほど気が合い、光影・結孤は逆だと補い合う。同名曲(Re-Recording含む)は除外
+  const baseName = best[0].replace(/\(Re-Recording\)$/, "");
+  let compatScore = -1;
+  let compatTies = [];
+  SONGS_D.forEach(s=>{
+    if(s[0].replace(/\(Re-Recording\)$/, "") === baseName) return;
+    const pen = Math.abs(best[2]-s[2]) + Math.abs(best[3]-s[3]) + Math.abs(best[1]+s[1]) + Math.abs(best[4]+s[4]);
+    const sc = Math.round((1 - pen/16) * 100);
+    if(sc > compatScore){ compatScore = sc; compatTies = [s]; }
+    else if(sc === compatScore){ compatTies.push(s); }
+  });
+  const compatBest = compatTies[Math.floor(Math.random()*compatTies.length)];
+  document.getElementById("compatSong").textContent = "「" + compatBest[0] + "」（相性 " + compatScore + "点）";
+  document.getElementById("compatComment").textContent = compatBest[5];
   resultArea.classList.remove("hidden");
 }
 
