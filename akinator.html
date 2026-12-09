@@ -53,6 +53,7 @@
 
   <div id="resultArea" class="ak-box hidden">
     <div class="ak-guess" id="resultText"></div>
+    <p id="motifNote" style="display:none; color:#ffd76a; line-height:1.7;"></p>
     <div class="ak-btns">
       <button id="shareBtn">𝕏でシェア</button>
       <button id="retryBtn" class="primary">もう一度当てる</button>
@@ -230,6 +231,9 @@ function shouldGuess(scores, asked, used, albumDecided){
   });
   return bestGain < 0.3;
 }
+const MOTIF = {"靴の花火": "宮沢賢治『よだかの星』", "靴の花火(Re-Recording)": "宮沢賢治『よだかの星』", "負け犬にアンコールはいらない": "岸田稚魚の句集『負け犬』", "爆弾魔": "梶井基次郎『檸檬』", "爆弾魔(Re-Recording)": "梶井基次郎『檸檬』", "ヒッチコック": "映画監督アルフレッド・ヒッチコック", "ヒッチコック(Re-Recording)": "映画監督アルフレッド・ヒッチコック", "ただ君に晴れ": "正岡子規の俳句「絶えず人いこふ夏野の石一つ」", "エルマ": "オスカー・ワイルド『嘘の衰退』", "だから僕は音楽を辞めた": "オスカー・ワイルド『嘘の衰退』", "雨とカプチーノ": "井伏鱒二「山椒魚」", "雨晴るる": "種田山頭火の俳句", "ノーチラス": "ジュール・ヴェルヌ『海底二万里』", "音楽泥棒の自白": "ベートーヴェン「月光ソナタ」", "青年期、空き巣": "グリーグ「朝」", "レプリカント": "フィリップ・K・ディック『アンドロイドは電気羊の夢を見るか？』／映画『ブレードランナー』", "朱夏期、音楽泥棒": "エリック・サティ「ジムノペディ」", "盗作": "サティ『ジムノペディ』やムソルグスキー『展覧会の絵』など、既存の音楽の引用が指摘されています", "思想犯": "ジョージ・オーウェル『1984』", "花に亡霊": "川端康成「化粧の天使達」", "嘘月": "尾崎放哉の俳句", "ブレーメン": "グリム童話『ブレーメンの音楽隊』", "チノカテ": "アンドレ・ジッド『地の糧』", "雪国": "川端康成『雪国』", "月に吠える": "萩原朔太郎の詩集『月に吠える』", "451": "レイ・ブラッドベリ『華氏451度』", "又三郎": "宮沢賢治『風の又三郎』", "老人と海": "ヘミングウェイ『老人と海』", "さよならモルテン": "セルマ・ラーゲルレーヴ『ニルスのふしぎな旅』（モルテンは作中のガチョウの名前）", "左右盲": "オスカー・ワイルド『幸福な王子』", "アルジャーノン": "ダニエル・キイス『アルジャーノンに花束を』", "第一夜": "夏目漱石『夢十夜』", "第二夜": "夏目漱石『夢十夜』", "第三夜": "夏目漱石『夢十夜』", "第四夜": "夏目漱石『夢十夜』", "第五夜": "夏目漱石『夢十夜』", "第六夜": "夏目漱石『夢十夜』", "第七夜": "夏目漱石『夢十夜』", "第八夜": "夏目漱石『夢十夜』", "第九夜": "夏目漱石『夢十夜』", "第十夜": "夏目漱石『夢十夜』", "千鳥": "宮沢賢治の詩「風がおもてで呼んでゐる」"};
+let novelAnswer = undefined;
+
 // ==== ここからUI ====
 let scores = new Map();
 let used = new Set();
@@ -263,6 +267,7 @@ function startGame(){
   answerLog = [];
   wrongGuesses = [];
   playLogged = false;
+  novelAnswer = undefined;
   nextStep();
 }
 function nextStep(){
@@ -280,6 +285,7 @@ function nextStep(){
 }
 function answer(val){ // val: true / false / null(わからない)
   used.add(currentKey);
+  if(currentKey === "novel") novelAnswer = val;
   answerLog.push({ k: currentKey, v: val });
   if(val === true && currentKey.startsWith("album:")) albumDecided = true;
   applyAnswer(scores, currentKey, val);
@@ -304,6 +310,7 @@ function showGiveup(list){
       b.addEventListener("click", ()=>{
         if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "miss", song: s.name, questions: asked, path: answerLog, wrong: wrongGuesses }); }
         resultText.textContent = "正解は\u300c" + s.name + "\u300dでした！";
+        showMotifNote(s);
         hideAll();
         resultArea.classList.remove("hidden");
       });
@@ -317,9 +324,22 @@ document.getElementById("startBtn").addEventListener("click", startGame);
 document.getElementById("yesBtn").addEventListener("click", ()=>answer(true));
 document.getElementById("noBtn").addEventListener("click", ()=>answer(false));
 document.getElementById("unknownBtn").addEventListener("click", ()=>answer(null));
+function showMotifNote(song){
+  const el = document.getElementById("motifNote");
+  if(!el) return;
+  if(song && song.f.novel && MOTIF[song.name] && (novelAnswer === false || novelAnswer === null)){
+    el.textContent = "ちなみに、「" + song.name + "」には元ネタがあります：" + MOTIF[song.name];
+    el.style.display = "";
+  } else {
+    el.textContent = "";
+    el.style.display = "none";
+  }
+}
+
 document.getElementById("hitBtn").addEventListener("click", ()=>{
   if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "hit", song: currentGuess.name, questions: asked, path: answerLog, wrong: wrongGuesses }); }
   resultText.textContent = "\u300c" + currentGuess.name + "\u300d、的中です！\uD83C\uDF89（" + asked + "問で到達）";
+  showMotifNote(currentGuess);
   hideAll();
   resultArea.classList.remove("hidden");
 });
