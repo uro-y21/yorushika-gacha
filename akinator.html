@@ -237,6 +237,7 @@ function shouldGuess(scores, asked, used, albumDecided){
   return bestGain < 0.3;
 }
 const MOTIF = {"靴の花火": "宮沢賢治『よだかの星』", "靴の花火(Re-Recording)": "宮沢賢治『よだかの星』", "負け犬にアンコールはいらない": "岸田稚魚の句集『負け犬』", "爆弾魔": "梶井基次郎『檸檬』", "爆弾魔(Re-Recording)": "梶井基次郎『檸檬』", "ヒッチコック": "映画監督アルフレッド・ヒッチコック", "ヒッチコック(Re-Recording)": "映画監督アルフレッド・ヒッチコック", "ただ君に晴れ": "正岡子規の俳句「絶えず人いこふ夏野の石一つ」", "エルマ": "オスカー・ワイルド『嘘の衰退』", "だから僕は音楽を辞めた": "オスカー・ワイルド『嘘の衰退』", "雨とカプチーノ": "井伏鱒二「山椒魚」", "雨晴るる": "種田山頭火の俳句", "ノーチラス": "ジュール・ヴェルヌ『海底二万里』", "音楽泥棒の自白": "ベートーヴェン「月光ソナタ」", "青年期、空き巣": "グリーグ「朝」", "レプリカント": "フィリップ・K・ディック『アンドロイドは電気羊の夢を見るか？』／映画『ブレードランナー』", "朱夏期、音楽泥棒": "エリック・サティ「ジムノペディ」", "盗作": "サティ『ジムノペディ』やムソルグスキー『展覧会の絵』など、既存の音楽の引用が指摘されています", "思想犯": "ジョージ・オーウェル『1984』", "花に亡霊": "川端康成「化粧の天使達」", "嘘月": "尾崎放哉の俳句", "ブレーメン": "グリム童話『ブレーメンの音楽隊』", "チノカテ": "アンドレ・ジッド『地の糧』", "雪国": "川端康成『雪国』", "月に吠える": "萩原朔太郎の詩集『月に吠える』", "451": "レイ・ブラッドベリ『華氏451度』", "又三郎": "宮沢賢治『風の又三郎』", "老人と海": "ヘミングウェイ『老人と海』", "さよならモルテン": "セルマ・ラーゲルレーヴ『ニルスのふしぎな旅』（モルテンは作中のガチョウの名前）", "左右盲": "オスカー・ワイルド『幸福な王子』", "アルジャーノン": "ダニエル・キイス『アルジャーノンに花束を』", "第一夜": "夏目漱石『夢十夜』", "第二夜": "夏目漱石『夢十夜』", "第三夜": "夏目漱石『夢十夜』", "第四夜": "夏目漱石『夢十夜』", "第五夜": "夏目漱石『夢十夜』", "第六夜": "夏目漱石『夢十夜』", "第七夜": "夏目漱石『夢十夜』", "第八夜": "夏目漱石『夢十夜』", "第九夜": "夏目漱石『夢十夜』", "第十夜": "夏目漱石『夢十夜』", "千鳥": "宮沢賢治の詩「風がおもてで呼んでゐる」"};
+const TIEUP = {"心に穴が空いた": "帝京平成大学のTV-CMソング", "ノーチラス": "ドラマ『言の葉』のメインテーマ", "盗作": "ゲーム『FFBE 幻影戦争』のTV-CMソング", "逃亡": "漫画『よふかしのうた』のPVソング", "夜行": "アニメ映画『泣きたい私は猫をかぶる』の挿入歌", "花に亡霊": "アニメ映画『泣きたい私は猫をかぶる』の主題歌", "春泥棒": "大成建設のTV-CMソング（『ミャンマー編』）", "風を食む": "TBS系『NEWS23』のエンディングテーマ", "嘘月": "アニメ映画『泣きたい私は猫をかぶる』のエンドソング", "チノカテ": "ドラマ『魔法のリノベ』の主題歌", "又三郎": "dアニメストアのCMソング（「キミの好きに出会おう（告白）」篇）", "老人と海": "「STAFF START」のCMソング", "左右盲": "映画『今夜、世界からこの恋が消えても』の主題歌", "アルジャーノン": "TBS系ドラマ『夕暮れに、手をつなぐ』の主題歌", "プレイシック": "ダイハツ ムーヴキャンバスのCMソング（「海へ」篇）", "太陽": "映画『正体』の主題歌", "晴る": "TVアニメ『葬送のフリーレン』第2クールオープニングテーマ", "忘れてください": "日本テレビ系ドラマ『GO HOME〜警視庁身元不明人相談室〜』の主題歌", "修羅": "テレビドラマ『僕達はまだその星の校則を知らない』の主題歌", "火星人": "TVアニメ『小市民シリーズ』第2期オープニングテーマ", "アポリア": "TVアニメ『チ。―地球の運動について―』第1章・第2章エンディングテーマ", "へび": "TVアニメ『チ。―地球の運動について―』第3章・最終章エンディングテーマ", "月光浴": "アニメ映画『大雪海のカイナ ほしのけんじゃ』の主題歌", "テレパス": "TVアニメ『大雪海のカイナ』のオープニングテーマ", "斜陽": "TVアニメ『僕の心のヤバイやつ』第1期オープニングテーマ", "茜": "アニメ映画『劇場版「僕の心のヤバイやつ」』の主題歌", "あぶく": "TVアニメ『LIAR GAME』のオープニングテーマ", "雲を抜け風下へ私だけ": "TVアニメ『薬屋のひとりごと』第3期オープニングテーマ"};
 let novelAnswer = undefined;
 
 // ==== ここからUI ====
@@ -250,6 +251,7 @@ let playLogged = false;
 let history = [];
 let currentKey = null;
 let currentGuess = null;
+let answersGiven = {};
 
 const startArea = document.getElementById("startArea");
 const quizArea = document.getElementById("quizArea");
@@ -274,6 +276,7 @@ function startGame(){
   wrongGuesses = [];
   playLogged = false;
   novelAnswer = undefined;
+  answersGiven = {};
   history = [];
   nextStep();
 }
@@ -308,12 +311,14 @@ function undo(){
   answerLog.length = snap.answerLogLen;
   wrongGuesses.length = snap.wrongLen;
   novelAnswer = snap.novelAnswer;
+  answersGiven = Object.assign({}, snap.answersGiven || {});
   displayQuestion(snap.key, false);
 }
 function answer(val){ // val: true / false / null(わからない)
-  history.push({ scores: new Map(scores), used: new Set(used), asked: asked, albumDecided: albumDecided, answerLogLen: answerLog.length, wrongLen: wrongGuesses.length, novelAnswer: novelAnswer, key: currentKey });
+  history.push({ scores: new Map(scores), used: new Set(used), asked: asked, albumDecided: albumDecided, answerLogLen: answerLog.length, wrongLen: wrongGuesses.length, novelAnswer: novelAnswer, answersGiven: Object.assign({}, answersGiven), key: currentKey });
   used.add(currentKey);
   if(currentKey === "novel") novelAnswer = val;
+  answersGiven[currentKey] = val;
   answerLog.push({ k: currentKey, v: val });
   if(val === true && currentKey.startsWith("album:")) albumDecided = true;
   applyAnswer(scores, currentKey, val);
@@ -339,7 +344,7 @@ function showGiveup(list){
       b.addEventListener("click", ()=>{
         if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "miss", song: s.name, questions: asked, path: answerLog, wrong: wrongGuesses }); }
         resultText.textContent = "正解は\u300c" + s.name + "\u300dでした！";
-        showMotifNote(s);
+        showTriviaNote(s);
         hideAll();
         resultArea.classList.remove("hidden");
       });
@@ -355,11 +360,26 @@ document.querySelectorAll(".undoBtn").forEach(b=>b.addEventListener("click", und
 document.getElementById("yesBtn").addEventListener("click", ()=>answer(true));
 document.getElementById("noBtn").addEventListener("click", ()=>answer(false));
 document.getElementById("unknownBtn").addEventListener("click", ()=>answer(null));
-function showMotifNote(song){
+function showTriviaNote(song){
   const el = document.getElementById("motifNote");
   if(!el) return;
-  if(song && song.f.novel && MOTIF[song.name] && (novelAnswer === false || novelAnswer === null)){
-    el.textContent = "ちなみに、「" + song.name + "」には元ネタがあります：" + MOTIF[song.name];
+  const lines = [];
+  if(song){
+    if(song.f.novel && MOTIF[song.name] && answersGiven["novel"] !== true){
+      lines.push("ちなみに、「" + song.name + "」には元ネタがあります：" + MOTIF[song.name]);
+    }
+    if(song.f.tieup && TIEUP[song.name] && answersGiven["tieup"] !== true){
+      lines.push("実はタイアップ曲です：" + TIEUP[song.name]);
+    }
+    if(song.f.omae && answersGiven["omae"] !== true){
+      lines.push("歌詞に「お前」が出てくる曲です");
+    }
+    if(song.f.mv && answersGiven["mv"] !== true){
+      lines.push(song.name === "老人と海" ? "「老人と海 Inspired Movies」という映像作品がある曲です" : "MVがある曲です");
+    }
+  }
+  if(lines.length){
+    el.innerHTML = lines.join("<br>");
     el.style.display = "";
   } else {
     el.textContent = "";
@@ -370,7 +390,7 @@ function showMotifNote(song){
 document.getElementById("hitBtn").addEventListener("click", ()=>{
   if(!playLogged){ playLogged = true; logPlay({ type: "akinator", event: "hit", song: currentGuess.name, questions: asked, path: answerLog, wrong: wrongGuesses }); }
   resultText.textContent = "\u300c" + currentGuess.name + "\u300d、的中です！\uD83C\uDF89（" + asked + "問で到達）";
-  showMotifNote(currentGuess);
+  showTriviaNote(currentGuess);
   hideAll();
   resultArea.classList.remove("hidden");
 });
