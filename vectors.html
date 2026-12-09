@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>診断ベクトル分布（管理用）｜ヨルシカ</title>
+<style>
+  body { background:#12121c; color:#eee; font-family:sans-serif; margin:0; padding:16px; }
+  h1 { font-size:20px; } h2 { font-size:16px; margin-top:28px; }
+  .note { color:#aaa; font-size:13px; }
+  select { font-size:15px; padding:6px; margin:4px; background:#1e1e2e; color:#eee; border:1px solid #444; border-radius:6px; }
+  #detail { background:#1e1e2e; border:1px solid #444; border-radius:8px; padding:10px 14px; margin-top:10px; min-height:44px; line-height:1.7; }
+  svg { background:#171724; border-radius:8px; max-width:100%; height:auto; }
+  .dot { fill:#7ab8ff; cursor:pointer; }
+  .dot:hover { fill:#ffd76a; }
+  .cnt { fill:#12121c; font-size:9px; font-weight:bold; pointer-events:none; }
+  .axis-label { fill:#aaa; font-size:11px; }
+  .grid { stroke:#333; stroke-width:1; }
+  .zero { stroke:#666; stroke-width:1; }
+  table { border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th, td { border:1px solid #333; padding:4px 8px; text-align:center; }
+  th { background:#1e1e2e; }
+  td.name { text-align:left; }
+  .bar-row { display:flex; align-items:center; gap:8px; margin:2px 0; font-size:12px; }
+  .bar { background:#7ab8ff; height:14px; border-radius:3px; }
+  .bar-label { width:36px; text-align:right; color:#ccc; }
+  .bar-num { color:#aaa; }
+</style>
+</head>
+<body>
+<h1>曲診断 ベクトル分布（管理用）</h1>
+<p class="note">shindan.html の SONGS_D（99曲）の4軸ベクトル可視化。このページはどこからもリンクされていません。</p>
+
+<h2>散布図</h2>
+<div>
+  X軸：<select id="xSel"></select>
+  Y軸：<select id="ySel"></select>
+</div>
+<svg id="scatter" viewBox="0 0 360 360" width="360" height="360"></svg>
+<div id="detail">点（ドット）をタップすると曲名と4軸の値が出ます。数字は同じ座標に重なっている曲数。</div>
+
+<h2>軸ごとの分布</h2>
+<div id="hists"></div>
+
+<h2>全曲一覧</h2>
+<table id="tbl"><thead><tr><th>曲名</th><th>光影</th><th>静激</th><th>未来過去</th><th>結孤</th></tr></thead><tbody></tbody></table>
+
+<script>
+const SONGS = [{"name": "カトレア", "v": [-1.0, -1.0, -1.0, 2.0], "c": "全部を君にあげて消えていくような、切ない献身の人"}, {"name": "夏陰、ピアノを弾く", "v": [1.0, -0.5, -2.0, 2.0], "c": "思い出の季節を、軽やかな音で奏でられる人"}, {"name": "言って。", "v": [-1.0, 0.0, -2.0, 1.0], "c": "言えなかった言葉を、今も胸にしまっているタイプ。"}, {"name": "あの夏に咲け", "v": [0.0, 1.0, -2.0, 1.0], "c": "過ぎた季節と誰かの涙を、ずっと忘れられない人"}, {"name": "飛行", "v": [2.0, 1.5, 1.0, -1.0], "c": "春晴れの丘を、スキップで登っていくような軽やかな人"}, {"name": "靴の花火", "v": [-1.0, -0.5, -2.0, 1.0], "c": "いなくなった人の面影を、いつまでも探してしまう人"}, {"name": "雲と幽霊", "v": [-1.0, -2.0, -2.0, 1.0], "c": "姿が見えなくなっても、大切な人を想い続ける人"}, {"name": "前世", "v": [0.0, -2.0, -1.0, 0.0], "c": "人生のエンドロールを静かに眺め、次の生に思いを馳せる人"}, {"name": "落下", "v": [-0.5, -1.0, -2.0, 2.0], "c": "生まれ変わっても同じ人を追いかけてしまうような、一途な人"}, {"name": "負け犬にアンコールはいらない", "v": [-1.0, 2.0, -2.0, 1.0], "c": "想い出を糧に意地を張り続ける、負けず嫌いな人"}, {"name": "爆弾魔", "v": [-1.5, 2.0, -2.0, 1.0], "c": "笑えなくなった日々と消えた人への想いを、爆発寸前まで溜め込む人"}, {"name": "ヒッチコック", "v": [-1.0, 0.0, -1.0, 1.0], "c": "「なぜ生きるのか」を考え続ける、思索の人。"}, {"name": "準透明少年", "v": [-1.0, 1.0, -1.0, 1.0], "c": "気づいてほしい気持ちを、叫ぶように表現する人"}, {"name": "ただ君に晴れ", "v": [0.0, 1.0, -2.0, 0.5], "c": "言えないまま大人になった、あの夏の君の想い出を噛み締める人"}, {"name": "冬眠", "v": [-1.0, -1.0, -1.5, 2.0], "c": "報われない場所から、大切な人と二人で逃げ出したい人"}, {"name": "夏、バス停、君を待つ", "v": [1.0, -2.0, 0.0, 2.0], "c": "君を待つ時間さえ微笑んで数えられる、穏やかな人"}, {"name": "藍二乗", "v": [-1.0, -1.0, -1.0, 0.0], "c": "妥協だらけの日々でも、一つだけ譲れないものを持つ人"}, {"name": "八月、某、月明かり", "v": [-1.0, 1.5, -1.0, 1.0], "c": "自分を笑い飛ばしながら、全力で夜を駆ける人"}, {"name": "詩書きとコーヒー", "v": [-1.0, -1.5, -2.0, 1.0], "c": "貧しくても、誰かのために書き続けることをやめない人"}, {"name": "踊ろうぜ", "v": [-1.0, 1.0, -1.5, 1.0], "c": "感傷も自嘲も、踊って吹き飛ばそうとする人"}, {"name": "六月は雨上がりの街を書く", "v": [0.0, -1.0, -2.0, 1.0], "c": "会えない人に会いたくて、街の景色を書き続ける人"}, {"name": "五月は花緑青の窓辺から", "v": [-1.0, 0.0, -2.0, -1.0], "c": "思い出せないことが痛いほど、失くしたものを大切にする人"}, {"name": "夜紛い", "v": [-2.0, 2.0, 0.0, 1.0], "c": "誰かに一生残る存在になりたいと願う、激しい人"}, {"name": "パレード", "v": [0.0, -1.5, -1.0, 1.0], "c": "大切な人を忘れないために歌い続ける、一人ぼっちのロマンチスト"}, {"name": "エルマ", "v": [-1.0, -2.0, 0.0, 1.0], "c": "さよならの痛みを抱えて、遠くへ逃げる夢を見る人"}, {"name": "だから僕は音楽を辞めた", "v": [-2.0, 0.0, -1.0, -1.0], "c": "諦めの底を見たことがある、真剣すぎる人。"}, {"name": "8/31", "v": [-2.0, -1.0, -1.0, -2.0], "c": "変わらない世界の中で、孤独と静かに向き合う人"}, {"name": "7/13", "v": [1.0, 0.0, -1.0, -0.5], "c": "懐かしさに揺られながら、穏やかな景色の中でくつろぐ人"}, {"name": "5/6", "v": [-2.0, 1.5, 0.0, 1.0], "c": "消し飛ばしたい衝動を内に秘めた、危うい静けさの人"}, {"name": "憂一乗", "v": [-2.0, -1.0, -1.0, 1.0], "c": "憂いの底で、大切な人の声を追い続ける人"}, {"name": "車窓", "v": [-0.5, -1.0, 0.0, 1.0], "c": "大切な人の見た景色を辿るように、旅をする人"}, {"name": "夕凪、某、花惑い", "v": [-1.0, 1.5, -2.0, 1.0], "c": "忘れられない夏と人に、心に穴を抱えたまま惑い続ける人"}, {"name": "雨とカプチーノ", "v": [0.0, -1.5, -2.0, 1.0], "c": "大切な思い出が色褪せないよう、言葉に残そうとする人"}, {"name": "神様のダンス", "v": [0.0, 2.0, -1.0, 1.0], "c": "見放されても知らん顔で踊り出す、反骨の人"}, {"name": "雨晴るる", "v": [1.0, -1.0, -1.5, 2.0], "c": "いない人の不在ごと、愛し続けられる人"}, {"name": "歩く", "v": [-1.0, -1.0, -1.0, 1.0], "c": "死にゆくような感覚の中でも、大切な人の足跡を辿る人"}, {"name": "心に穴が空いた", "v": [-2.0, -1.0, -1.0, 1.5], "c": "傷つけた相手の言葉に、それでも縋ってしまう人"}, {"name": "声", "v": [-1.0, -1.5, -1.0, 0.0], "c": "言えなかったさよならを、今も喉の奥に抱えている人"}, {"name": "エイミー", "v": [0.0, -1.0, -2.0, 2.0], "c": "思い出の中の誰かと、今も一緒に暮らしているような人"}, {"name": "ノーチラス", "v": [0.0, -1.0, 0.0, 1.0], "c": "夢の中でなら、大切な人と二人でどこへでも行ける人"}, {"name": "音楽泥棒の自白", "v": [-1.0, 0.0, -1.0, 0.5], "c": "自分は誰かからの影響で出来ている、と知っている人"}, {"name": "青年期、空き巣", "v": [1.0, 1.0, -1.0, 0.5], "c": "色んな音と記憶を集めて貼り合わせる、ポップな収集家"}, {"name": "幼年期、思い出の中", "v": [0.5, -2.0, -2.0, 0.0], "c": "幼い日の思い出を、今も静かに大切にしている人"}, {"name": "昼鳶", "v": [-1.0, 0.0, 0.0, -1.0], "c": "何も持っていない渇きから、他人を妬んでしまう正直な人"}, {"name": "春ひさぎ", "v": [-1.0, -1.0, 0.0, 1.0], "c": "忘れてと言いながら、本当は愛してほしいと願う人"}, {"name": "爆弾魔(Re-Recording)", "v": [-1.5, 2.0, -2.0, 1.0], "c": "戻らない君と青春に、爆発寸前の想いを抱える人"}, {"name": "レプリカント", "v": [-1.0, 0.0, 0.5, -1.0], "c": "本物とは何かを問い続ける、近未来的な孤独。"}, {"name": "花人局", "v": [-1.0, -1.0, -1.0, 1.5], "c": "疑うことなく、帰らない人を待ち続ける純粋な人"}, {"name": "盗作", "v": [-1.0, 1.0, 0.0, -1.0], "c": "他人の影と自分の声の間で葛藤する、創作者の魂。"}, {"name": "思想犯", "v": [-1.0, 2.0, 0.0, -1.0], "c": "考えることをやめない、それが罪だとしても。"}, {"name": "逃亡", "v": [0.0, -1.5, -1.0, -1.0], "c": "穏やかな夕暮れに、大切な人の不在に気づいてしまう人"}, {"name": "夜行", "v": [0.0, -1.0, -1.5, 1.0], "c": "遠くへ行く人を、残される側で見送る人"}, {"name": "花に亡霊", "v": [-1.0, -1.0, -2.0, 1.0], "c": "過ぎた夏の面影を、今も追いかけてしまう人。"}, {"name": "強盗と花束", "v": [-1.5, 1.0, -1.0, 1.0], "c": "満たされなさに突き動かされても、大切な人への花束は忘れない人"}, {"name": "春泥棒", "v": [1.0, -1.0, -1.0, 1.0], "c": "時間の儚さを誰より知っている、春の目撃者。"}, {"name": "風を食む", "v": [0.0, -1.0, 0.0, 1.5], "c": "自分の価値を低く見がちでも、一人の人を待ち続けられる人"}, {"name": "嘘月", "v": [-1.0, -1.5, -1.0, 1.0], "c": "忘れられない人を、一人で月を見ながら待ち続ける人"}, {"name": "夏の肖像", "v": [0.0, -0.5, -1.0, 1.0], "c": "木漏れ日の夏の中で、別れた貴方を待ち続ける人"}, {"name": "都落ち", "v": [-1.5, -1.0, -2.0, 1.0], "c": "思い出に都落ちするほど、過ぎた日々と貴方に浸ってしまう人"}, {"name": "ブレーメン", "v": [2.0, 1.0, 1.0, 2.0], "c": "仲間と一緒ならどこへでも行ける、音楽隊の心。"}, {"name": "チノカテ", "v": [1.0, -1.0, 1.0, 0.0], "c": "いらなかった物を捨てて、町へ出ようとする手放しの人"}, {"name": "雪国", "v": [-1.0, -2.0, -1.0, 1.0], "c": "雪の中で、愛が解けるまで待ち続けられる人"}, {"name": "月に吠える", "v": [-1.0, 2.0, 0.0, -1.5], "c": "悪意と孤独を抱え、月に向かって吠える夜の獣のような人"}, {"name": "451", "v": [-1.0, 2.0, -0.5, -1.0], "c": "紙も言葉も燃やして踊り続ける、放火の昂揚に生きる人"}, {"name": "パドドゥ", "v": [1.0, -0.5, -1.0, 2.0], "c": "誰かと二人で踊る人生が似合う、調和の人。"}, {"name": "又三郎", "v": [1.0, 2.0, 0.0, 0.0], "c": "街を壊すほどの青嵐を呼ぶ、嵐のような自由人"}, {"name": "靴の花火(Re-Recording)", "v": [-1.0, -0.5, -2.0, 1.0], "c": "消えた夏と君のいた街を、今も空から探し続ける人"}, {"name": "老人と海", "v": [1.0, -1.0, 1.0, 1.0], "c": "大切な人に手を引かれて、海の向こうまで想像を広げられる人"}, {"name": "さよならモルテン", "v": [0.5, -1.0, -1.0, 1.0], "c": "別れを優しく言える、温かいお別れの達人。"}, {"name": "いさな", "v": [0.0, -2.0, 0.0, 1.0], "c": "大きな存在に寄り添って眠り、再会を願う人"}, {"name": "左右盲", "v": [0.0, -1.0, 0.0, 2.0], "c": "君の幸福ひとつを探し、心ごと渡そうとする献身の人"}, {"name": "アルジャーノン", "v": [-0.5, -1.0, -1.0, 1.0], "c": "儚い幸せの意味を知る、知性と優しさの人。"}, {"name": "第一夜", "v": [0.0, -1.0, -1.0, 1.5], "c": "日常の節々に貴方だけを憶えている、静かな思慕の人"}, {"name": "第二夜", "v": [1.5, 1.5, 0.0, 0.0], "c": "足でリズムを取りたくなる、ポップで楽しい夜の人"}, {"name": "雲になる", "v": [0.0, -2.0, 0.5, 1.0], "c": "あなたと畦道に立って、雲になることを夢見る人"}, {"name": "花も騒めく", "v": [1.0, 1.0, -1.0, 1.0], "c": "春のざわめきのように、周りを明るくする人。"}, {"name": "魔性", "v": [-1.0, 1.0, 0.0, 1.0], "c": "人を惹きつけて離さない、危険な魅力の持ち主。"}, {"name": "プレイシック", "v": [1.0, 0.0, 0.0, 2.0], "c": "風邪みたいな憂いも、君と歩けば晴れる恋の人"}, {"name": "ポスト春", "v": [-1.0, 1.5, 0.0, -1.0], "c": "春の街角で社会への皮肉と衝動を吐く、尖った批評家"}, {"name": "太陽", "v": [-0.5, -1.0, -1.0, -1.0], "c": "ゆっくり追い抜いていく時間の流れを見つめる、静かな観察者"}, {"name": "晴る", "v": [2.0, 1.0, 1.0, 1.0], "c": "大切な人と一緒なら、雲も海も越えていける人"}, {"name": "忘れてください", "v": [-1.0, -1.0, -1.5, 1.0], "c": "自分のことは忘れていいと言う、献身的な人。"}, {"name": "修羅", "v": [0.0, 1.0, -1.5, -1.0], "c": "寂しさと懐かしさを抱えた、ひとり修羅の人"}, {"name": "火星人", "v": [0.0, 1.0, 1.0, -1.0], "c": "地球の常識に馴染まない、宇宙規模の個性派。"}, {"name": "ルバート", "v": [1.0, 1.0, -1.0, 0.0], "c": "決められたテンポでは生きられない、自由律の人。"}, {"name": "火葬", "v": [-2.0, -1.0, -1.0, -1.0], "c": "終わりと向き合う強さを持つ、死生観の深い人。"}, {"name": "アポリア", "v": [1.0, -1.0, 1.0, 2.0], "c": "あなたと気球で海と地平を見に行く、好奇心の旅人"}, {"name": "へび", "v": [0.0, -1.5, 0.0, 1.0], "c": "好きな人のそばで、ただその人を見ていたいと願う人"}, {"name": "うめき", "v": [-1.0, 1.0, 0.0, 0.0], "c": "言葉と心のずれに悩みながら、それでも表現しようとする人"}, {"name": "啄木鳥", "v": [-1.0, -2.0, 0.0, -0.5], "c": "心が空っぽでも、書き続けることをやめない人"}, {"name": "ヒッチコック(Re-Recording)", "v": [-1.0, 0.0, -1.0, 1.0], "c": "先生に人生相談するように、生きる意味を問い続ける人"}, {"name": "月光浴", "v": [0.0, -2.0, -0.5, 1.0], "c": "二人で歩いた夜の海を、月明かりの中で思い出す人"}, {"name": "千鳥", "v": [1.0, 1.0, 0.0, 1.0], "c": "上機嫌に千鳥足で、大切な人と歩くのが似合う人"}, {"name": "櫂", "v": [-1.0, -1.0, -1.0, -0.5], "c": "悲しみを漕いででも、海の向こうを目指す人"}, {"name": "テレパス", "v": [-1.0, -1.5, -1.0, 2.0], "c": "言葉なしで通じ合える、共感力の高い人。"}, {"name": "斜陽", "v": [-1.0, -0.5, -1.0, 1.0], "c": "傾く日に美しさを見出す、滅びの美学の人。"}, {"name": "茜", "v": [0.0, -1.0, 0.5, 2.0], "c": "夕日の茜色のように、温かく切ない人。"}, {"name": "あぶく", "v": [-1.0, 1.5, -1.0, -1.0], "c": "内に獣のような焦燥を抱え、もっと燃やしてほしいと願う人"}, {"name": "雲を抜け風下へ私だけ", "v": [1.0, 1.5, 1.0, -1.0], "c": "雲を抜けて一人進む、芯の強い挑戦者。"}];
+const AXES = [
+  { name: "光影", plus: "希望", minus: "絶望" },
+  { name: "静激", plus: "激しい", minus: "穏やか" },
+  { name: "未来過去", plus: "未来", minus: "過去" },
+  { name: "結孤", plus: "繋がり", minus: "孤独" }
+];
+const xSel = document.getElementById("xSel"), ySel = document.getElementById("ySel");
+AXES.forEach((a, i)=>{
+  xSel.add(new Option(a.name, i));
+  ySel.add(new Option(a.name, i));
+});
+xSel.value = "0"; ySel.value = "3";
+const NS = "http://www.w3.org/2000/svg";
+function draw(){
+  const xi = +xSel.value, yi = +ySel.value;
+  const svg = document.getElementById("scatter");
+  svg.innerHTML = "";
+  const W = 360, PAD = 30, plot = W - PAD * 2;
+  const toPx = v => PAD + (v + 2.4) / 4.8 * plot;
+  for(let g = -2; g <= 2; g += 0.5){
+    [[toPx(g), PAD, toPx(g), W - PAD], [PAD, toPx(g), W - PAD, toPx(g)]].forEach(([x1,y1,x2,y2])=>{
+      const ln = document.createElementNS(NS, "line");
+      ln.setAttribute("x1", x1); ln.setAttribute("y1", y1); ln.setAttribute("x2", x2); ln.setAttribute("y2", y2);
+      ln.setAttribute("class", g === 0 ? "zero" : "grid");
+      svg.appendChild(ln);
+    });
+  }
+  const labels = [
+    [W/2, 14, AXES[yi].plus + "（+" + AXES[yi].name + "）"],
+    [W/2, W - 6, AXES[yi].minus + "（-" + AXES[yi].name + "）"],
+    [8, W/2, ""],
+    [W - 8, W/2, ""]
+  ];
+  labels.forEach(([x, y, t])=>{
+    if(!t) return;
+    const tx = document.createElementNS(NS, "text");
+    tx.setAttribute("x", x); tx.setAttribute("y", y); tx.setAttribute("text-anchor", "middle");
+    tx.setAttribute("class", "axis-label"); tx.textContent = t;
+    svg.appendChild(tx);
+  });
+  const groups = {};
+  SONGS.forEach(s=>{
+    const key = s.v[xi] + "," + s.v[yi];
+    (groups[key] = groups[key] || []).push(s);
+  });
+  Object.values(groups).forEach(g=>{
+    const s0 = g[0];
+    const cx = toPx(s0.v[xi]);
+    const cy2 = PAD + (2.4 - s0.v[yi]) / 4.8 * plot;
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", cx); c.setAttribute("cy", cy2); c.setAttribute("r", g.length > 1 ? 9 : 6);
+    c.setAttribute("class", "dot");
+    c.addEventListener("click", ()=>{
+      document.getElementById("detail").innerHTML = g.map(s =>
+        "「" + s.name + "」 光影 " + s.v[0] + " ／ 静激 " + s.v[1] + " ／ 未来過去 " + s.v[2] + " ／ 結孤 " + s.v[3] + "<br>　" + s.c
+      ).join("<br>");
+    });
+    svg.appendChild(c);
+    if(g.length > 1){
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", cx); t.setAttribute("y", cy2 + 3); t.setAttribute("text-anchor", "middle");
+      t.setAttribute("class", "cnt"); t.textContent = g.length;
+      svg.appendChild(t);
+    }
+  });
+  const cap = document.createElementNS(NS, "text");
+  cap.setAttribute("x", W/2); cap.setAttribute("y", W - 16); cap.setAttribute("text-anchor", "middle");
+  cap.setAttribute("class", "axis-label");
+  cap.textContent = "X：" + AXES[xi].name + "（右=" + AXES[xi].plus + "）";
+  svg.appendChild(cap);
+}
+xSel.addEventListener("change", draw);
+ySel.addEventListener("change", draw);
+draw();
+
+// ヒストグラム
+const hists = document.getElementById("hists");
+AXES.forEach((a, ai)=>{
+  const h = document.createElement("div");
+  h.innerHTML = "<h3 style='font-size:14px; margin:14px 0 6px;'>" + a.name + "（+" + a.plus + " / -" + a.minus + "）</h3>";
+  const counts = {};
+  SONGS.forEach(s=>{ const v = s.v[ai]; counts[v] = (counts[v] || 0) + 1; });
+  const max = Math.max(...Object.values(counts));
+  for(let v = 2; v >= -2; v -= 0.5){
+    const n = counts[v] || 0;
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = "<span class='bar-label'>" + (v > 0 ? "+" : "") + v + "</span><div class='bar' style='width:" + (n / max * 220) + "px'></div><span class='bar-num'>" + n + "曲</span>";
+    h.appendChild(row);
+  }
+  hists.appendChild(h);
+});
+
+// 一覧表
+const tbody = document.querySelector("#tbl tbody");
+SONGS.forEach(s=>{
+  const tr = document.createElement("tr");
+  tr.innerHTML = "<td class='name'>" + s.name + "</td><td>" + s.v[0] + "</td><td>" + s.v[1] + "</td><td>" + s.v[2] + "</td><td>" + s.v[3] + "</td>";
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
