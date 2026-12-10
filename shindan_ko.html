@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>요루시카 곡 진단 | 당신은 이 곡입니다!</title>
+<link rel="stylesheet" href="style.css?v=11">
+<style>
+.hidden{display:none !important}
+.big-btn{
+display:block;
+width:100%;
+padding:16px;
+font-size:1.1rem;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:#fff;
+cursor:pointer;
+margin:16px 0;
+}
+.choice-btn{
+display:block;
+width:100%;
+padding:14px;
+margin:10px 0;
+font-size:1rem;
+border:1px solid #444;
+border-radius:10px;
+background:#1e1e1e;
+color:#f5f5f5;
+cursor:pointer;
+text-align:left;
+}
+.choice-btn:active{background:#333}
+#progressText{color:#999;margin-bottom:8px}
+#questionText{font-size:1.15rem;margin-bottom:14px;line-height:1.6}
+#resultSong{font-size:1.8rem;color:#ffd34d;margin:10px 0;line-height:1.4}
+#resultComment{line-height:1.8;color:#ddd}
+.sub-btn{
+display:block;
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #444;
+border-radius:10px;
+background:#222;
+color:#f5f5f5;
+cursor:pointer;
+font-size:1rem;
+}
+a{color:#9ad1ff}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>요루시카 곡 진단</h1>
+    <p class="subtitle">
+        16개의 질문으로, 당신을 요루시카의 한 곡에 비유합니다.
+    </p>
+</header>
+
+<main>
+
+<div id="startArea">
+    <p style="line-height:1.8">
+        요루시카 전곡 중에서 당신의 성격과 기분에 가장 가까운 한 곡을 진단합니다.<br>
+        직감으로 답해 주세요.
+    </p>
+    <button id="startBtn" class="big-btn">진단 시작하기</button>
+    <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
+      <h3 style="text-align:center;">모두의 진단 결과 TOP 10</h3>
+      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">추정 표시 (실측 데이터의 비율로 산출한 대략적인 수치)</p>
+      <ol id="rankingList" style="line-height:1.9; padding-left:2em;">
+        <li>낮솔개 (약 3,370회)</li>
+        <li>레플리칸트 (약 3,250회)</li>
+        <li>신음 (약 2,360회)</li>
+        <li>7/13 (약 2,040회)</li>
+        <li>태양 (약 1,500회)</li>
+        <li>치노카테 (약 1,240회)</li>
+        <li>음악 도둑의 자백 (약 1,240회)</li>
+        <li>노 (약 860회)</li>
+        <li>화성인 (약 860회)</li>
+        <li>물떼새 (약 860회)</li>
+      </ol>
+    </div>
+</div>
+
+<div id="quizArea" class="hidden">
+    <div id="progressText"></div>
+    <div id="questionText"></div>
+    <div id="choices"></div>
+</div>
+
+<div id="resultArea" class="hidden">
+    <p>당신은 이 곡입니다!</p>
+    <h2 id="resultSong"></h2>
+    <p id="resultComment"></p>
+    <p id="rarityLine" style="display:none; color:#ffd34d; font-size:1.1rem; line-height:1.6; margin:12px 0 6px;"></p>
+    <div id="compatArea" style="margin:22px auto 6px; padding:14px 16px; border:1px solid rgba(255,211,77,.45); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#ffd34d;">당신과 궁합이 좋은 곡</p>
+      <p id="compatSong" style="font-size:1.1rem; line-height:1.6; margin:4px 0;"></p>
+      <p id="compatComment" style="line-height:1.7; color:#ddd; margin:4px 0 0;"></p>
+    </div>
+    <div id="nearArea" style="margin:14px auto 6px; padding:14px 16px; border:1px solid rgba(255,255,255,.25); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#ffd34d;">당신과 가까운 곡</p>
+      <div id="nearSongs"></div>
+    </div>
+    <div id="farArea" style="margin:14px auto 6px; padding:14px 16px; border:1px solid rgba(255,255,255,.25); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#9ad1ff;">당신과 정반대인 곡</p>
+      <p id="farSong" style="font-size:1.05rem; line-height:1.6; margin:4px 0;"></p>
+      <p id="farComment" style="line-height:1.7; color:#ddd; margin:4px 0 0;"></p>
+    </div>
+    <button id="shareBtn" class="big-btn">X에 결과 공유하기</button>
+    <button id="retryBtn" class="sub-btn">다시 진단하기</button>
+</div>
+
+<p style="margin-top:30px">
+    <a href="index.html">← 요루시카 곡 가챠로 돌아가기</a>　<a href="akinator.html">곡 맞히기 게임은 이쪽 →</a>
+</p>
+<p style="margin-top:10px"><a href="shindan.html">日本語</a>　<a href="shindan_en.html">English</a></p>
+
+</main>
+
+<script>
+// 軸: [光と影, 静と激, 未来と過去, 結と孤]
+// 質問の選択肢ごとに軸ポイントを加算する
+const QUESTIONS = [
+{
+q:"아침에 일어났을 때 '오늘도 좋은 하루가 될 것 같다'고 느낀다",
+choices:[
+["매우 그렇다",[3,0,0,0]],
+["조금 그렇다",[1,0,0,0]],
+["별로 그렇지 않다",[-1,0,0,0]],
+["전혀 그렇지 않다",[-3,0,0,0]]
+]
+},
+{
+q:"싫은 일이 있어도 '어떻게든 될 거야'라고 생각할 수 있다",
+choices:[
+["매우 그렇다",[3,0,0,0]],
+["조금 그렇다",[1,0,0,0]],
+["별로 그렇지 않다",[-1,0,0,0]],
+["전혀 그렇지 않다",[-3,0,0,0]]
+]
+},
+{
+q:"내가 나를 꽤 좋아하는 편이다",
+choices:[
+["매우 그렇다",[3,0,0,0]],
+["조금 그렇다",[1,0,0,0]],
+["별로 그렇지 않다",[-1,0,0,0]],
+["전혀 그렇지 않다",[-3,0,0,0]]
+]
+},
+{
+q:"밤이 되면 이유 없이 불안해진다",
+choices:[
+["매우 그렇다",[-3,0,0,0]],
+["조금 그렇다",[-1,0,0,0]],
+["별로 그렇지 않다",[1,0,0,0]],
+["전혀 그렇지 않다",[3,0,0,0]]
+]
+},
+{
+q:"쉬는 날에는 집에서 느긋하게 쉬는 게 제일 좋다",
+choices:[
+["매우 그렇다",[0,-3,0,0]],
+["조금 그렇다",[0,-1,0,0]],
+["별로 그렇지 않다",[0,1,0,0]],
+["전혀 그렇지 않다",[0,3,0,0]]
+]
+},
+{
+q:"감정이 얼굴이나 목소리에 잘 드러나는 편이다",
+choices:[
+["매우 그렇다",[0,3,0,0]],
+["조금 그렇다",[0,1,0,0]],
+["별로 그렇지 않다",[0,-1,0,0]],
+["전혀 그렇지 않다",[0,-3,0,0]]
+]
+},
+{
+q:"음악은 볼륨을 키워서 듣고 싶다",
+choices:[
+["매우 그렇다",[0,3,0,0]],
+["조금 그렇다",[0,1,0,0]],
+["별로 그렇지 않다",[0,-1,0,0]],
+["전혀 그렇지 않다",[0,-3,0,0]]
+]
+},
+{
+q:"일정이 꽉 찬 날이 더 설렌다",
+choices:[
+["매우 그렇다",[0,3,0,0]],
+["조금 그렇다",[0,1,0,0]],
+["별로 그렇지 않다",[0,-1,0,0]],
+["전혀 그렇지 않다",[0,-3,0,0]]
+]
+},
+{
+q:"옛날 사진이나 편지를 자주 다시 본다",
+choices:[
+["매우 그렇다",[0,0,-3,0]],
+["조금 그렇다",[0,0,-1,0]],
+["별로 그렇지 않다",[0,0,1,0]],
+["전혀 그렇지 않다",[0,0,3,0]]
+]
+},
+{
+q:"'그 시절로 돌아가고 싶다'고 생각할 때가 있다",
+choices:[
+["매우 그렇다",[0,0,-3,0]],
+["조금 그렇다",[0,0,-1,0]],
+["별로 그렇지 않다",[0,0,1,0]],
+["전혀 그렇지 않다",[0,0,3,0]]
+]
+},
+{
+q:"가본 적 없는 곳에 가는 걸 좋아한다",
+choices:[
+["매우 그렇다",[0,0,3,0]],
+["조금 그렇다",[0,0,1,0]],
+["별로 그렇지 않다",[0,0,-1,0]],
+["전혀 그렇지 않다",[0,0,-3,0]]
+]
+},
+{
+q:"추억이 있는 장소에는 다시 가고 싶어진다",
+choices:[
+["매우 그렇다",[0,0,-3,0]],
+["조금 그렇다",[0,0,-1,0]],
+["별로 그렇지 않다",[0,0,1,0]],
+["전혀 그렇지 않다",[0,0,3,0]]
+]
+},
+{
+q:"쉬는 날에는 누군가와 함께 보내고 싶다",
+choices:[
+["매우 그렇다",[0,0,0,3]],
+["조금 그렇다",[0,0,0,1]],
+["별로 그렇지 않다",[0,0,0,-1]],
+["전혀 그렇지 않다",[0,0,0,-3]]
+]
+},
+{
+q:"고민은 혼자 끌어안는 편이다",
+choices:[
+["매우 그렇다",[0,0,0,-3]],
+["조금 그렇다",[0,0,0,-1]],
+["별로 그렇지 않다",[0,0,0,1]],
+["전혀 그렇지 않다",[0,0,0,3]]
+]
+},
+{
+q:"좋아하는 사람과는 되도록 함께 있고 싶다",
+choices:[
+["매우 그렇다",[0,0,0,3]],
+["조금 그렇다",[0,0,0,1]],
+["별로 그렇지 않다",[0,0,0,-1]],
+["전혀 그렇지 않다",[0,0,0,-3]]
+]
+},
+{
+q:"혼자만의 시간이 없으면 지쳐버린다",
+choices:[
+["매우 그렇다",[0,0,0,-3]],
+["조금 그렇다",[0,0,0,-1]],
+["별로 그렇지 않다",[0,0,0,1]],
+["전혀 그렇지 않다",[0,0,0,3]]
+]
+}
+];
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD8OALkj7uiV0-Q0Lp0jB_ma1Jf5W9q0C8",
+  authDomain: "yorushika-gacha.firebaseapp.com",
+  projectId: "yorushika-gacha",
+  storageBucket: "yorushika-gacha.firebasestorage.app",
+  messagingSenderId: "562343730196",
+  appId: "1:562343730196:web:33d0cf099abf3d8ff21b01"
+};
+let _playDb = null, _playReady = null;
+function _initPlayLog(){
+  if(_playReady) return _playReady;
+  _playReady = new Promise(res=>{
+    try{
+      if(!window.firebase) return res(null);
+      if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      _playDb = firebase.firestore();
+      firebase.auth().onAuthStateChanged(u=>{ if(u) res(_playDb); });
+      firebase.auth().signInAnonymously().catch(()=>res(null));
+    }catch(e){ res(null); }
+  });
+  return _playReady;
+}
+function logPlay(data){
+  try{
+    _initPlayLog().then(db=>{
+      if(!db) return;
+      const doc = Object.assign({}, data, { at: firebase.firestore.FieldValue.serverTimestamp() });
+      db.collection("plays").add(doc).catch(()=>{});
+    }).catch(()=>{});
+  }catch(e){}
+}
+</script>
+<script>
+// 全曲のテーマベクトル [光影, 静激, 未来過去, 結孤] と一言コメント
+const SONGS_D = [
+["カトレア",-1,-1,-1,2,"전부를 너에게 주고 사라져가는 듯한, 애틋한 헌신의 사람","카틀레야"],
+["夏陰、ピアノを弾く",1,-0.5,-2,2,"추억의 계절을 가벼운 음색으로 연주할 수 있는 사람","여름 그늘, 피아노를 치다"],
+["言って。",-1,0,-2,1,"하지 못한 말을 지금도 가슴속에 간직하고 있는 타입.","말해줘."],
+["あの夏に咲け",0,1,-2,1,"지나간 계절과 누군가의 눈물을 영원히 잊지 못하는 사람","그 여름에 피어나라"],
+["飛行",2,1.5,1,-1,"봄 햇살의 언덕을 스킵하며 올라가는 듯한 가벼운 사람","비행"],
+["靴の花火",-1,-0.5,-2,1,"사라진 사람의 흔적을 언제까지나 찾고 있는 사람","신발 불꽃"],
+["雲と幽霊",-1,-2,-2,1,"모습이 보이지 않게 되어도 소중한 사람을 계속 생각하는 사람","구름과 유령"],
+["前世",0,-2,-1,0,"인생의 엔딩 크레딧을 조용히 바라보며 다음 생을 꿈꾸는 사람","전세"],
+["落下",-0.5,-1,-2,2,"다시 태어나도 같은 사람을 쫓아갈 만큼 한결같은 사람","낙하"],
+["負け犬にアンコールはいらない",-1,2,-2,1,"추억을 양식 삼아 고집을 꺾지 않는, 지기 싫어하는 사람","패배자에게 앵콜은 필요 없어"],
+["爆弾魔",-1.5,2,-2,1,"웃음을 잃은 나날과 사라진 사람에 대한 마음을 폭발 직전까지 쌓아두는 사람","폭탄마"],
+["ヒッチコック",-1,0,-1,1,"'왜 살아가는가'를 계속 생각하는 사색의 사람.","히치콕"],
+["準透明少年",-1,1,-1,1,"알아주길 바라는 마음을 외치듯 표현하는 사람","준투명소년"],
+["ただ君に晴れ",0,1,-2,0.5,"말하지 못한 채 어른이 된, 그 여름의 너에 대한 추억을 곱씹는 사람","그저 네게 맑아라"],
+["冬眠",-1,-1,-1.5,2,"보답받지 못하는 곳에서 소중한 사람과 둘이서 도망치고 싶은 사람","동면"],
+["夏、バス停、君を待つ",1,-2,0,2,"너를 기다리는 시간마저 미소 지으며 셀 수 있는 온화한 사람","여름, 버스 정류장, 너를 기다려"],
+["藍二乗",-1,-1,-1,0,"타협투성이인 나날 속에서도 단 하나 양보할 수 없는 것을 가진 사람","남색의 제곱"],
+["八月、某、月明かり",-1,1.5,-1,1,"자신을 비웃으면서도 전력으로 밤을 달리는 사람","8월, 어느, 달빛"],
+["詩書きとコーヒー",-1,-1.5,-2,1,"가난해도 누군가를 위해 계속 쓰는 것을 멈추지 않는 사람","시 쓰기와 커피"],
+["踊ろうぜ",-1,1,-1.5,1,"감상도 자조도 춤으로 날려버리려는 사람","춤추자"],
+["六月は雨上がりの街を書く",0,-1,-2,1,"만날 수 없는 사람을 만나고 싶어 거리의 풍경을 계속 쓰는 사람","6월은 비 갠 거리를 쓴다"],
+["五月は花緑青の窓辺から",-1,0,-2,-1,"잊어버리는 것이 아플 만큼, 잃어버린 것을 소중히 여기는 사람","5월은 화록청의 창가에서"],
+["夜紛い",-2,2,0,1,"누군가에게 평생 남는 존재가 되고 싶어 하는 강렬한 사람","밤으로 분장"],
+["パレード",0,-1.5,-1,1,"소중한 사람을 잊지 않기 위해 계속 노래하는, 외로운 로맨티스트","퍼레이드"],
+["エルマ",-1,-2,0,1,"이별의 아픔을 안고 멀리 도망치는 꿈을 꾸는 사람","엘마"],
+["だから僕は音楽を辞めた",-2,0,-1,-1,"포기의 밑바닥을 본 적이 있는, 지나치게 진지한 사람.","그래서 나는 음악을 그만두었다"],
+["8/31",-2,-1,-1,-2,"변하지 않는 세상 속에서 고독과 조용히 마주하는 사람","8/31"],
+["7/13",1,0,-1,-0.5,"그리움에 흔들리면서도 온화한 풍경 속에서 느긋하게 쉬는 사람","7/13"],
+["5/6",-2,1.5,0,1,"다 날려버리고 싶은 충동을 품은, 위태로운 고요함의 사람","5/6"],
+["憂一乗",-2,-1,-1,1,"우울의 밑바닥에서 소중한 사람의 목소리를 계속 쫓는 사람","우일승"],
+["車窓",-0.5,-1,0,1,"소중한 사람이 본 풍경을 따라가듯 여행하는 사람","차창"],
+["夕凪、某、花惑い",-1,1.5,-2,1,"잊을 수 없는 여름과 사람에, 마음에 구멍을 안은 채 계속 헤매는 사람","저녁 나기, 어느, 꽃에 혹하다"],
+["雨とカプチーノ",0,-1.5,-2,1,"소중한 추억이 바래지 않도록 말로 남기려는 사람","비와 카푸치노"],
+["神様のダンス",0,2,-1,1,"버림받아도 모른 척 춤추기 시작하는 반골의 사람","신의 댄스"],
+["雨晴るる",1,-1,-1.5,2,"없는 사람의 부재까지도 계속 사랑할 수 있는 사람","비 갬"],
+["歩く",-1,-1,-1,1,"죽어가는 듯한 감각 속에서도 소중한 사람의 발자취를 따라가는 사람","걷다"],
+["心に穴が空いた",-2,-1,-1,1.5,"상처 준 상대의 말에 그래도 매달리고 마는 사람","마음에 구멍이 났다"],
+["声",-1,-1.5,-1,0,"하지 못한 이별 인사를 지금도 목구멍 깊이 안고 있는 사람","목소리"],
+["エイミー",0,-1,-2,2,"추억 속의 누군가와 지금도 함께 살고 있는 듯한 사람","에이미"],
+["ノーチラス",0,-1,0,1,"꿈속에서라면 소중한 사람과 둘이서 어디든 갈 수 있는 사람","노틸러스"],
+["音楽泥棒の自白",-1,0,-1,0.5,"자신은 누군가의 영향으로 만들어졌다는 것을 아는 사람","음악 도둑의 자백"],
+["青年期、空き巣",1,1,-1,0.5,"여러 가지 소리와 기억을 모아 붙이는 팝한 수집가","청년기, 빈집털이"],
+["幼年期、思い出の中",0.5,-2,-2,0,"어린 시절의 추억을 지금도 조용히 소중히 여기는 사람","유년기, 추억 속"],
+["昼鳶",-1,0,0,-1,"아무것도 가지지 못한 갈증 때문에 남을 질투하고 마는 솔직한 사람","낮솔개"],
+["春ひさぎ",-1,-1,0,1,"잊어달라고 말하면서 사실은 사랑받고 싶어 하는 사람","봄 팔이"],
+["爆弾魔(Re-Recording)",-2,2,-2,1,"돌아오지 않는 너와 청춘에, 폭발 직전의 마음을 안고 있는 사람","폭탄마 (Re-Recording)"],
+["レプリカント",-1,0,0.5,-1,"본물이란 무엇인가를 계속 묻는, 근미래적인 고독.","레플리칸트"],
+["花人局",-1,-1,-1,1.5,"의심 없이, 돌아오지 않는 사람을 계속 기다리는 순수한 사람","화인국"],
+["盗作",-1,1,0,-1,"타인의 그림자와 자신의 목소리 사이에서 갈등하는 창작자의 영혼.","도작"],
+["思想犯",-1,2,0,-1,"생각하는 것을 멈추지 않는, 그것이 죄라 해도.","사상범"],
+["逃亡",0,-1.5,-1,-1,"평온한 저녁노을에 소중한 사람의 부재를 깨닫고 마는 사람","도망"],
+["夜行",0,-1,-1.5,1,"멀리 떠나는 사람을 남겨지는 쪽에서 배웅하는 사람","야행"],
+["花に亡霊",-1,-1,-2,1,"지나간 여름의 흔적을 지금도 쫓고 있는 사람.","꽃에 망령"],
+["強盗と花束",-1.5,1,-1,1,"채워지지 않음에 움직이면서도 소중한 사람에게 줄 꽃다발은 잊지 않는 사람","강도와 꽃다발"],
+["春泥棒",1,-1,-1,1,"시간의 덧없음을 누구보다 잘 아는, 봄의 목격자.","봄 도둑"],
+["風を食む",0,-1,0,1.5,"자신의 가치를 낮게 보기 쉬워도 한 사람을 계속 기다릴 수 있는 사람","바람을 먹다"],
+["嘘月",-1,-1.5,-1,1,"잊을 수 없는 사람을 혼자 달을 보며 계속 기다리는 사람","거짓 달"],
+["夏の肖像",0,-0.5,-1,1,"햇살이 비치는 여름 속에서 헤어진 당신을 계속 기다리는 사람","여름의 초상"],
+["都落ち",-1.5,-1,-2,1,"추억에 빠져 도성을 떠날 만큼, 지나간 날들과 당신에게 잠겨버리는 사람","도오치"],
+["ブレーメン",2,1,1,2,"동료와 함께라면 어디든 갈 수 있는, 음악대의 마음.","브레멘"],
+["チノカテ",1,-1,1,0,"필요 없던 물건을 버리고 거리로 나가려는, 가벼운 사람","치노카테"],
+["雪国",-1,-2,-1,1,"눈 속에서 사랑이 녹을 때까지 계속 기다릴 수 있는 사람","설국"],
+["月に吠える",-1,2,0,-1.5,"악의와 고독을 안고 달을 향해 짖는 밤의 짐승 같은 사람","달에 짖다"],
+["451",-1,2,-0.5,-1,"종이도 말도 태우며 계속 춤추는, 방화의 고양감에 사는 사람","451"],
+["パドドゥ",1,-0.5,-1,2,"누군가와 둘이서 춤추는 인생이 어울리는 조화의 사람.","파드되"],
+["又三郎",1,2,0,0,"거리를 부술 만큼의 푸른 폭풍을 부르는, 폭풍 같은 자유인","마타사부로"],
+["靴の花火(Re-Recording)",-1,-0.5,-2,1,"사라진 여름과 네가 있던 거리를 지금도 하늘에서 계속 찾는 사람","신발 불꽃 (Re-Recording)"],
+["老人と海",1,-1,1,1,"소중한 사람에게 손을 이끌려 바다 너머까지 상상을 펼칠 수 있는 사람","노인과 바다"],
+["さよならモルテン",0.5,-1,-1,1,"이별을 다정하게 말할 수 있는, 따뜻한 작별의 달인.","안녕, 몰텐"],
+["いさな",0,-2,0,1,"커다란 존재에 기대어 잠들며 재회를 바라는 사람","이사나"],
+["左右盲",0,-1,0,2,"너의 행복 하나를 찾아 마음ごと 건네려는 헌신의 사람","좌우맹"],
+["アルジャーノン",-0.5,-1,-1,1,"덧없는 행복의 의미를 아는, 지성과 다정함의 사람.","앨저넌"],
+["第一夜",0,-1,-1,1.5,"일상의 곳곳에서 당신만을 기억하는, 조용한 그리움의 사람","첫 번째 밤"],
+["第二夜",1.5,1.5,0,0,"발로 리듬을 타고 싶어지는, 팝하고 즐거운 밤의 사람","두 번째 밤"],
+["雲になる",0,-2,0.5,1,"당신과 시골길에 서서 구름이 되기를 꿈꾸는 사람","구름이 되다"],
+["花も騒めく",1,1,-1,1,"봄의 술렁임처럼 주변을 밝게 만드는 사람.","꽃도 술렁여"],
+["魔性",-1,1,0,1,"사람을 끌어당겨 놓지 않는, 위험한 매력의 소유자.","마성"],
+["プレイシック",1,0,0,2,"감기 같은 우울도 너와 걸으면 개는, 사랑의 사람","플레이식"],
+["ポスト春",-1,1.5,0,-1,"봄의 길모퉁이에서 사회에 대한 풍자와 충동을 뱉는, 날카로운 비평가","포스트 봄"],
+["太陽",-0.5,-1,-1,-1,"천천히 추월해 가는 시간의 흐름을 바라보는, 조용한 관찰자","태양"],
+["晴る",2,1,1,1,"소중한 사람과 함께라면 구름도 바다도 건널 수 있는 사람","맑음"],
+["忘れてください",-1,-1,-1.5,1,"자신은 잊어도 좋다고 말하는, 헌신적인 사람.","잊어 주세요"],
+["修羅",0,1,-1.5,-1,"쓸쓸함과 그리움을 안은, 홀로 수라인 사람","수라"],
+["火星人",0,1,1,-1,"지구의 상식에 익숙해지지 않는, 우주 규모의 개성파.","화성인"],
+["ルバート",1,1,-1,0,"정해진 템포로는 살 수 없는, 자유로운 리듬의 사람.","루바토"],
+["火葬",-2,-1,-1,-1,"끝과 마주할 강함을 가진, 삶과 죽음에 대한 생각이 깊은 사람.","화장"],
+["アポリア",1,-1,1,2,"당신과 기구를 타고 바다와 지평선을 보러 가는, 호기심의 여행자","아포리아"],
+["へび",0,-1.5,0,1,"좋아하는 사람의 곁에서, 그저 그 사람을 보고 싶어 하는 사람","뱀"],
+["うめき",-1,1,0,0,"말과 마음의 어긋남에 고민하면서도 그래도 표현하려는 사람","신음"],
+["啄木鳥",-1,-2,0,-0.5,"마음이 비어 있어도 계속 쓰는 것을 멈추지 않는 사람","딱따구리"],
+["ヒッチコック(Re-Recording)",-1,0,-1,1,"선생님께 인생 상담을 하듯, 삶의 의미를 계속 묻는 사람","히치콕 (Re-Recording)"],
+["月光浴",0,-2,-0.5,1,"둘이서 걸은 밤의 바다를 달빛 속에서 떠올리는 사람","월광욕"],
+["千鳥",1,1,0,1,"기분 좋게 비틀거리며, 소중한 사람과 걷는 것이 어울리는 사람","물떼새"],
+["櫂",-1,-1,-1,-0.5,"슬픔을 저어서라도 바다 너머를 향해 가는 사람","노"],
+["テレパス",-1,-1.5,-1,2,"말 없이도 통할 수 있는, 공감 능력이 높은 사람.","텔레패스"],
+["斜陽",-1,-0.5,-1,1,"기우는 해에서 아름다움을 찾아내는, 멸망의 미학의 사람.","사양"],
+["茜",0,-1,0.5,2,"저녁노을의 자줏빛처럼 따뜻하고 애틋한 사람.","아카네"],
+["あぶく",-1,1.5,-1,-1,"안에 짐승 같은 초조함을 품고, 더 태워주길 바라는 사람","물거품"],
+["雲を抜け風下へ私だけ",1,1.5,1,-1,"구름을 뚫고 혼자 나아가는, 심지 강한 도전자.","구름을 빠져나와 바람이 향하는 쪽으로 나만이"]
+];
+
+const NAME_MAP = {};
+SONGS_D.forEach(s=>{ NAME_MAP[s[0]] = s[6]; });
+function dispName(s){ return s[6] || s[0]; }
+
+let current = 0;
+let score = [0,0,0,0];
+let answerIdx = [];
+let resultSongName = "";
+let resultDispName = "";
+
+const startArea = document.getElementById("startArea");
+const quizArea = document.getElementById("quizArea");
+const resultArea = document.getElementById("resultArea");
+const progressText = document.getElementById("progressText");
+const questionText = document.getElementById("questionText");
+const choicesEl = document.getElementById("choices");
+
+document.getElementById("startBtn").addEventListener("click", ()=>{
+  startArea.classList.add("hidden");
+  resultArea.classList.add("hidden");
+  quizArea.classList.remove("hidden");
+  current = 0;
+  score = [0,0,0,0];
+  answerIdx = [];
+  renderQuestion();
+});
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  progressText.textContent = "Q" + (current+1) + " / " + QUESTIONS.length;
+  questionText.textContent = q.q;
+  choicesEl.innerHTML = "";
+  q.choices.forEach((c, ci)=>{
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = c[0];
+    btn.addEventListener("click", ()=>{
+      answerIdx.push(ci);
+      for(let i=0;i<4;i++){ score[i] += c[1][i]; }
+      current++;
+      if(current < QUESTIONS.length){
+        renderQuestion();
+      }else{
+        showResult();
+      }
+    });
+    choicesEl.appendChild(btn);
+  });
+}
+
+// 結果のレア度（TOP10スナップショットに含まれる全曲集計から割合を出す。データが無ければ何も表示しない）
+function showRarity(songName){
+  const line = document.getElementById("rarityLine");
+  const data = window._rarityData;
+  if(!line || !data || !Array.isArray(data.allCounts) || !data.total) return;
+  const hit = data.allCounts.find(function(x){ return x.song === songName; });
+  const c = hit ? hit.count : 0;
+  if(c > 0){
+    const pct = Math.round((c / data.total) * 1000) / 10;
+    line.textContent = "이 곡이 나온 사람은 전체의 약 " + pct + "%예요!";
+    line.style.display = "";
+  }
+  // 0件のときは何も表示しない（直近1000件に出ていないだけで全体0%ではないため）
+}
+
+function showResult(){
+  quizArea.classList.add("hidden");
+  // 回答ベクトルを、各軸の到達可能レンジで -2〜+2 の小数に正規化する
+  // （整数化しないことで同点をほぼ無くし、判定の精度を上げる）
+  const mins = [0,0,0,0];
+  const maxs = [0,0,0,0];
+  QUESTIONS.forEach(q=>{
+    for(let i=0;i<4;i++){
+      const ds = q.choices.map(c=>c[1][i]);
+      mins[i] += Math.min(...ds);
+      maxs[i] += Math.max(...ds);
+    }
+  });
+  const norm = score.map((v,i)=> ((v - mins[i]) / (maxs[i] - mins[i])) * 4 - 2);
+  // 軸ごとにわずかに違う重みを付けることで、幾何学的な同点をほぼ解消する
+  const W = [1.0, 0.9, 1.1, 0.95];
+  let best = null;
+  let bestDist = Infinity;
+  let ties = [];
+  SONGS_D.forEach(s=>{
+    let d = 0;
+    for(let i=0;i<4;i++){ d += W[i] * Math.abs(norm[i]-s[i+1]); }
+    if(d < bestDist - 1e-9){ bestDist = d; ties = [s]; }
+    else if(Math.abs(d - bestDist) <= 1e-9){ ties.push(s); }
+  });
+  best = ties[Math.floor(Math.random()*ties.length)];
+  resultSongName = best[0];
+  resultDispName = dispName(best);
+  logPlay({ type: "shindan", song: resultSongName, lang: "ko", answers: answerIdx.slice(), norm: norm.map(v=>Math.round(v*100)/100) });
+  document.getElementById("resultSong").textContent = "「" + dispName(best) + "」";
+  document.getElementById("resultComment").textContent = best[5];
+  // 相性のいい曲: 静激・未来過去は近いほど気が合い、光影・結孤は逆だと補い合う。同名曲(Re-Recording含む)は除外
+  const baseName = best[0].replace(/\(Re-Recording\)$/, "");
+  let compatScore = -1;
+  let compatTies = [];
+  SONGS_D.forEach(s=>{
+    if(s[0].replace(/\(Re-Recording\)$/, "") === baseName) return;
+    const pen = Math.abs(best[2]-s[2]) + Math.abs(best[3]-s[3]) + Math.abs(best[1]+s[1]) + Math.abs(best[4]+s[4]);
+    const sc = Math.round((1 - pen/16) * 100);
+    if(sc > compatScore){ compatScore = sc; compatTies = [s]; }
+    else if(sc === compatScore){ compatTies.push(s); }
+  });
+  const compatBest = compatTies[Math.floor(Math.random()*compatTies.length)];
+  document.getElementById("compatSong").textContent = "「" + dispName(compatBest) + "」가 나온 사람과는 궁합이 좋아요 (궁합 " + compatScore + "점)";
+  document.getElementById("compatComment").textContent = compatBest[5];
+  // あなたに近い曲（結果の曲とそのRe-Recording版を除いて距離が近い2曲）と、あなたと正反対の曲（最も距離が遠い曲）
+  const dists = SONGS_D.map(s=>{
+    let d = 0;
+    for(let i=0;i<4;i++){ d += W[i] * Math.abs(norm[i]-s[i+1]); }
+    return [s, d];
+  }).sort((a,b)=>a[1]-b[1]);
+  const near = dists.filter(x=>x[0][0].replace(/\(Re-Recording\)$/, "") !== baseName).slice(0, 2).map(x=>x[0]);
+  const nearBox = document.getElementById("nearSongs");
+  nearBox.innerHTML = "";
+  near.forEach(s=>{
+    const nameEl = document.createElement("div");
+    nameEl.textContent = "「" + dispName(s) + "」";
+    nameEl.style.fontSize = "1.05rem";
+    nameEl.style.lineHeight = "1.6";
+    const comEl = document.createElement("div");
+    comEl.textContent = s[5];
+    comEl.style.color = "#ddd";
+    comEl.style.lineHeight = "1.7";
+    comEl.style.marginBottom = "10px";
+    nearBox.appendChild(nameEl);
+    nearBox.appendChild(comEl);
+  });
+  const far = dists[dists.length-1][0];
+  document.getElementById("farSong").textContent = "「" + dispName(far) + "」";
+  document.getElementById("farComment").textContent = far[5];
+  showRarity(best[0]);
+  resultArea.classList.remove("hidden");
+}
+
+document.getElementById("shareBtn").addEventListener("click", ()=>{
+  const text = "요루시카 곡 진단에서 「" + resultDispName + "」가 나왔어요! #요루시카";
+  const url = "https://uro-y21.github.io/yorushika-gacha/shindan_ko.html";
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url), "_blank");
+});
+
+// みんなの診断結果ランキング（全期間集計のスナップショットが入るまでは暫定表示のまま。
+// 全期間分＝total 10000以上 のスナップショットが来たら差分集計つきで動的表示に切り替える）
+(function loadRanking(){
+  const area = document.getElementById("rankingArea");
+  const list = document.getElementById("rankingList");
+  if(!area || !list || typeof _initPlayLog !== "function"){ return; }
+  function render(top){
+    if(!top || !top.length){ return; }
+    const note = document.getElementById("rankingNote");
+    if(note) note.style.display = "none";
+    list.innerHTML = "";
+    top.forEach(function(item){
+      const li = document.createElement("li");
+      li.textContent = (NAME_MAP[item.song] || item.song) + " (" + item.count + "회)";
+      list.appendChild(li);
+    });
+  }
+  // 基準時刻は現在時刻を「時」に切り捨てたもの（JSTとUTCは時単位で揃うのでUTCで切り捨ててよい）
+  const boundary = new Date();
+  boundary.setUTCMinutes(0, 0, 0);
+  _initPlayLog().then(function(db){
+    if(!db) throw new Error("no db");
+    const snapRef = db.collection("stats").doc("top10");
+    const tsBoundary = firebase.firestore.Timestamp.fromDate(boundary);
+    function saveAndRender(countsMap, total, through){
+      const entries = Object.entries(countsMap).sort(function(a,b){ return b[1]-a[1]; });
+      const top = entries.slice(0, 10).map(function(e){ return { song: e[0], count: e[1] }; });
+      const allCounts = entries.map(function(e){ return { song: e[0], count: e[1] }; });
+      window._rarityData = { allCounts: allCounts, total: total };
+      render(top);
+      if(top.length){
+        snapRef.set({ songs: top, allCounts: allCounts, total: total, updatedThrough: through, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
+      }
+    }
+    function computeInitial(){
+      // 初回集計：直近1,000件を集計し、そこを差分集計の起点にする
+      return db.collection("plays").where("at", "<=", tsBoundary).orderBy("at", "desc").limit(1000).get().then(function(snap){
+        const counts = {};
+        snap.forEach(function(doc){
+          const p = doc.data();
+          if(p.type === "shindan" && p.song){ counts[p.song] = (counts[p.song]||0)+1; }
+        });
+        const total = Object.values(counts).reduce(function(a,c){ return a+c; }, 0);
+        saveAndRender(counts, total, tsBoundary);
+        return null;
+      });
+    }
+    return snapRef.get().then(function(snapDoc){
+      const d = snapDoc.exists ? snapDoc.data() : null;
+      if(d && d.total >= 10000 && d.updatedThrough && Array.isArray(d.songs) && d.songs.length && Array.isArray(d.allCounts)){
+        window._rarityData = { allCounts: d.allCounts, total: d.total };
+        if(d.updatedThrough.toMillis() >= boundary.getTime()){
+          render(d.songs);
+          return null;
+        }
+        // 差分集計：前回集計済みの時刻より後の新規プレイだけを読んで、既存の集計に足す
+        return db.collection("plays").where("at", ">", d.updatedThrough).where("at", "<=", tsBoundary).orderBy("at", "asc").limit(2000).get().then(function(snap){
+          const counts = {};
+          d.allCounts.forEach(function(x){ counts[x.song] = x.count; });
+          let added = 0;
+          let lastAt = null;
+          snap.forEach(function(doc){
+            const p = doc.data();
+            lastAt = p.at;
+            if(p.type === "shindan" && p.song){ counts[p.song] = (counts[p.song]||0)+1; added++; }
+          });
+          const newThrough = (snap.size < 2000 || !lastAt) ? tsBoundary : lastAt;
+          saveAndRender(counts, d.total + added, newThrough);
+          return null;
+        });
+      }
+      return null;
+    }, function(){ return null; });
+  }).catch(function(){});
+})();
+
+document.getElementById("retryBtn").addEventListener("click", ()=>{
+  resultArea.classList.add("hidden");
+  quizArea.classList.remove("hidden");
+  current = 0;
+  score = [0,0,0,0];
+  answerIdx = [];
+  renderQuestion();
+});
+</script>
+<p style="text-align:center; opacity:0.75; font-size:0.85em; margin-top:2em;">제작: <a href="https://x.com/uro_y21" target="_blank" rel="noopener" style="color:#9ad1ff">@uro_y21</a></p>
+</body>
+</html>
