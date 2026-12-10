@@ -71,7 +71,7 @@ a{color:#9ad1ff}
     <button id="startBtn" class="big-btn">診断をはじめる</button>
     <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
       <h3 style="text-align:center;">みんなの診断結果 TOP10</h3>
-      <p style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">毎日18時に更新</p>
+      <p style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">1時間ごとに更新</p>
       <ol id="rankingList" style="line-height:1.9; padding-left:2em;"><li>読み込み中…</li></ol>
     </div>
 </div>
@@ -540,7 +540,7 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url), "_blank");
 });
 
-// みんなの診断結果ランキング（毎日18:00時点のスナップショットを24時間表示。失敗したら静かに隠す）
+// みんなの診断結果ランキング（1時間ごとに差分集計して更新。失敗したら静かに隠す）
 (function loadRanking(){
   const area = document.getElementById("rankingArea");
   const list = document.getElementById("rankingList");
@@ -554,42 +554,62 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
       list.appendChild(li);
     });
   }
-  // 直近の18:00 JST（= 09:00 UTC）をスナップショットの基準時刻とする
-  const now = new Date();
-  const boundary = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 9, 0, 0));
-  if(now.getTime() < boundary.getTime()) boundary.setUTCDate(boundary.getUTCDate() - 1);
+  // 基準時刻は現在時刻を「時」に切り捨てたもの（JSTとUTCは時単位で揃うのでUTCで切り捨ててよい）
+  const boundary = new Date();
+  boundary.setUTCMinutes(0, 0, 0);
   _initPlayLog().then(function(db){
     if(!db) throw new Error("no db");
     const snapRef = db.collection("stats").doc("top10");
-    const ts = firebase.firestore.Timestamp.fromDate(boundary);
-    function compute(){
-      return db.collection("plays").where("at", "<=", ts).orderBy("at", "desc").limit(1000).get().then(function(snap){
+    const tsBoundary = firebase.firestore.Timestamp.fromDate(boundary);
+    function saveAndRender(countsMap, total, through){
+      const entries = Object.entries(countsMap).sort(function(a,b){ return b[1]-a[1]; });
+      const top = entries.slice(0, 10).map(function(e){ return { song: e[0], count: e[1] }; });
+      const allCounts = entries.map(function(e){ return { song: e[0], count: e[1] }; });
+      window._rarityData = { allCounts: allCounts, total: total };
+      render(top);
+      if(top.length){
+        snapRef.set({ songs: top, allCounts: allCounts, total: total, updatedThrough: through, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
+      }
+    }
+    function computeInitial(){
+      // 初回集計：直近1,000件を集計し、そこを差分集計の起点にする
+      return db.collection("plays").where("at", "<=", tsBoundary).orderBy("at", "desc").limit(1000).get().then(function(snap){
         const counts = {};
         snap.forEach(function(doc){
           const p = doc.data();
           if(p.type === "shindan" && p.song){ counts[p.song] = (counts[p.song]||0)+1; }
         });
-        const entries = Object.entries(counts).sort(function(a,b){ return b[1]-a[1]; });
-        const top = entries.slice(0, 10).map(function(e){ return { song: e[0], count: e[1] }; });
-        const allCounts = entries.map(function(e){ return { song: e[0], count: e[1] }; });
-        const total = entries.reduce(function(a,e){ return a+e[1]; }, 0);
-        window._rarityData = { allCounts: allCounts, total: total };
-        render(top);
-        if(top.length){
-          snapRef.set({ periodStart: ts, songs: top, allCounts: allCounts, total: total, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
-        }
+        const total = Object.values(counts).reduce(function(a,c){ return a+c; }, 0);
+        saveAndRender(counts, total, tsBoundary);
         return null;
       });
     }
     return snapRef.get().then(function(snapDoc){
       const d = snapDoc.exists ? snapDoc.data() : null;
-      if(d && d.periodStart && d.periodStart.toMillis() === boundary.getTime() && Array.isArray(d.songs) && d.songs.length){
-        if(Array.isArray(d.allCounts) && d.total){ window._rarityData = { allCounts: d.allCounts, total: d.total }; }
-        render(d.songs);
-        return null;
+      if(d && d.updatedThrough && Array.isArray(d.songs) && d.songs.length && Array.isArray(d.allCounts) && d.total){
+        window._rarityData = { allCounts: d.allCounts, total: d.total };
+        if(d.updatedThrough.toMillis() >= boundary.getTime()){
+          render(d.songs);
+          return null;
+        }
+        // 差分集計：前回集計済みの時刻より後の新規プレイだけを読んで、既存の集計に足す
+        return db.collection("plays").where("at", ">", d.updatedThrough).where("at", "<=", tsBoundary).orderBy("at", "asc").limit(2000).get().then(function(snap){
+          const counts = {};
+          d.allCounts.forEach(function(x){ counts[x.song] = x.count; });
+          let added = 0;
+          let lastAt = null;
+          snap.forEach(function(doc){
+            const p = doc.data();
+            lastAt = p.at;
+            if(p.type === "shindan" && p.song){ counts[p.song] = (counts[p.song]||0)+1; added++; }
+          });
+          const newThrough = (snap.size < 2000 || !lastAt) ? tsBoundary : lastAt;
+          saveAndRender(counts, d.total + added, newThrough);
+          return null;
+        });
       }
-      return compute();
-    }, function(){ return compute(); });
+      return computeInitial();
+    }, function(){ return computeInitial(); });
   }).catch(function(){ area.style.display = "none"; });
 })();
 
