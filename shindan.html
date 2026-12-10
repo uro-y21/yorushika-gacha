@@ -86,8 +86,7 @@ a{color:#9ad1ff}
     <p>あなたはこの曲です！</p>
     <h2 id="resultSong"></h2>
     <p id="resultComment"></p>
-    <p id="rarityLine" style="display:none; color:#ffd34d; font-size:1.1rem; line-height:1.6; margin:12px 0 2px;"></p>
-    <p id="rarityNote" style="display:none; color:#bbb; font-size:0.85rem; margin:0 0 6px;"></p>
+    <p id="rarityLine" style="display:none; color:#ffd34d; font-size:1.1rem; line-height:1.6; margin:12px 0 6px;"></p>
     <div id="compatArea" style="margin:22px auto 6px; padding:14px 16px; border:1px solid rgba(255,211,77,.45); border-radius:10px; max-width:520px;">
       <p style="margin:0 0 6px; color:#ffd34d;">あなたと相性の良い曲</p>
       <p id="compatSong" style="font-size:1.1rem; line-height:1.6; margin:4px 0;"></p>
@@ -450,21 +449,17 @@ function renderQuestion(){
 // 結果のレア度（TOP10スナップショットに含まれる全曲集計から割合を出す。データが無ければ何も表示しない）
 function showRarity(songName){
   const line = document.getElementById("rarityLine");
-  const note = document.getElementById("rarityNote");
   const data = window._rarityData;
-  if(!line || !note || !data || !Array.isArray(data.allCounts) || !data.total) return;
+  if(!line || !data || !Array.isArray(data.allCounts) || !data.total) return;
   const hit = data.allCounts.find(function(x){ return x.song === songName; });
   const c = hit ? hit.count : 0;
   if(c > 0){
     const pct = Math.round((c / data.total) * 1000) / 10;
     line.textContent = "あなたは全体の約" + pct + "%！";
-    note.textContent = "直近の集計" + data.total + "件のうち、この結果は" + c + "件でした";
   } else {
     line.textContent = "あなたは全体の0%！";
-    note.textContent = "直近の集計" + data.total + "件では、まだこの結果は出ていません";
   }
   line.style.display = "";
-  note.style.display = "";
 }
 
 function showResult(){
