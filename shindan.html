@@ -71,8 +71,19 @@ a{color:#9ad1ff}
     <button id="startBtn" class="big-btn">診断をはじめる</button>
     <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
       <h3 style="text-align:center;">みんなの診断結果 TOP10</h3>
-      <p style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">1時間ごとに更新</p>
-      <ol id="rankingList" style="line-height:1.9; padding-left:2em;"><li>読み込み中…</li></ol>
+      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">暫定表示（直近の実測データから集計）</p>
+      <ol id="rankingList" style="line-height:1.9; padding-left:2em;">
+        <li>昼鳶（106回）</li>
+        <li>レプリカント（102回）</li>
+        <li>うめき（74回）</li>
+        <li>7/13（64回）</li>
+        <li>太陽（47回）</li>
+        <li>チノカテ（39回）</li>
+        <li>音楽泥棒の自白（39回）</li>
+        <li>櫂（27回）</li>
+        <li>火星人（27回）</li>
+        <li>千鳥（27回）</li>
+      </ol>
     </div>
 </div>
 
@@ -540,13 +551,16 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url), "_blank");
 });
 
-// みんなの診断結果ランキング（1時間ごとに差分集計して更新。失敗したら静かに隠す）
+// みんなの診断結果ランキング（全期間集計のスナップショットが入るまでは暫定表示のまま。
+// 全期間分＝total 10000以上 のスナップショットが来たら差分集計つきで動的表示に切り替える）
 (function loadRanking(){
   const area = document.getElementById("rankingArea");
   const list = document.getElementById("rankingList");
-  if(!area || !list || typeof _initPlayLog !== "function"){ if(area) area.style.display = "none"; return; }
+  if(!area || !list || typeof _initPlayLog !== "function"){ return; }
   function render(top){
-    if(!top || !top.length){ area.style.display = "none"; return; }
+    if(!top || !top.length){ return; }
+    const note = document.getElementById("rankingNote");
+    if(note) note.style.display = "none";
     list.innerHTML = "";
     top.forEach(function(item){
       const li = document.createElement("li");
@@ -586,7 +600,7 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
     }
     return snapRef.get().then(function(snapDoc){
       const d = snapDoc.exists ? snapDoc.data() : null;
-      if(d && d.updatedThrough && Array.isArray(d.songs) && d.songs.length && Array.isArray(d.allCounts) && d.total){
+      if(d && d.total >= 10000 && d.updatedThrough && Array.isArray(d.songs) && d.songs.length && Array.isArray(d.allCounts)){
         window._rarityData = { allCounts: d.allCounts, total: d.total };
         if(d.updatedThrough.toMillis() >= boundary.getTime()){
           render(d.songs);
@@ -608,9 +622,9 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
           return null;
         });
       }
-      return computeInitial();
-    }, function(){ return computeInitial(); });
-  }).catch(function(){ area.style.display = "none"; });
+      return null;
+    }, function(){ return null; });
+  }).catch(function(){});
 })();
 
 document.getElementById("retryBtn").addEventListener("click", ()=>{
