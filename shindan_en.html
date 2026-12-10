@@ -73,7 +73,7 @@ a{color:#9ad1ff}
       <h3 style="text-align:center;">Everyone's Diagnosis Results TOP 10</h3>
       <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">Estimates (approximate figures based on the proportions in measured data)</p>
       <ol id="rankingList" style="line-height:1.9; padding-left:2em;">
-        <li>Daytime Kite (approx. 3,370 times)</li>
+        <li>Burglar (approx. 3,370 times)</li>
         <li>Replicant (approx. 3,250 times)</li>
         <li>Groaning (approx. 2,360 times)</li>
         <li>7/13 (approx. 2,040 times)</li>
@@ -314,10 +314,10 @@ function logPlay(data){
 const SONGS_D = [
 ["カトレア",-1,-1,-1,2,"Someone devoted and selfless — the kind who would give you everything they have, even if it means fading away.","Cattleya"],
 ["夏陰、ピアノを弾く",1,-0.5,-2,2,"Someone who can play the season of their memories like a light, gentle piano melody.","Summer Shade, Playing the Piano"],
-["言って。",-1,0,-2,1,"The type who still keeps the words they couldn't say locked inside their heart.","Tell Me."],
+["言って。",-1,0,-2,1,"The type who still keeps the words they couldn't say locked inside their heart.","Say It."],
 ["あの夏に咲け",0,1,-2,1,"Someone who can never forget a season gone by, and the tears of someone from back then.","Blooming in That Summer"],
 ["飛行",2,1.5,1,-1,"A lighthearted soul who'd skip their way up a hill on a clear spring day.","Flight"],
-["靴の花火",-1,-0.5,-2,1,"Someone who keeps searching for traces of a person who is no longer there.","Shoe Spark"],
+["靴の花火",-1,-0.5,-2,1,"Someone who keeps searching for traces of a person who is no longer there.","Fireworks Beneath My Shoes"],
 ["雲と幽霊",-1,-2,-2,1,"Someone who keeps loving someone dear, even after they've vanished from sight.","Clouds and Ghosts"],
 ["前世",0,-2,-1,0,"Someone who quietly watches the end credits of life roll by, dreaming of the next one.","Past Life"],
 ["落下",-0.5,-1,-2,2,"A devoted heart who would chase the same person even into another life.","Falling"],
@@ -328,7 +328,7 @@ const SONGS_D = [
 ["ただ君に晴れ",0,1,-2,0.5,"Someone still savoring the memory of you from that summer — feelings they grew up never able to say.","Just Be Clear to You"],
 ["冬眠",-1,-1,-1.5,2,"Someone who wants to escape, together with the one they love, from a place where their feelings go unreturned.","Hibernation"],
 ["夏、バス停、君を待つ",1,-2,0,2,"A gentle soul who can smile while counting even the time spent waiting for you.","Summer, Bus Stop, Waiting for You"],
-["藍二乗",-1,-1,-1,0,"Someone who, in days full of compromise, still holds one thing they'll never give up.","Indigo Square"],
+["藍二乗",-1,-1,-1,0,"Someone who, in days full of compromise, still holds one thing they'll never give up.","Deep Indigo"],
 ["八月、某、月明かり",-1,1.5,-1,1,"Someone who laughs at themselves while running through the night with everything they've got.","August, Someone, Moonlight"],
 ["詩書きとコーヒー",-1,-1.5,-2,1,"Someone who, poor as they may be, never stops writing for someone else's sake.","Poetry Writing and Coffee"],
 ["踊ろうぜ",-1,1,-1.5,1,"Someone who tries to dance away even their sentimentality and self-mockery.","Let's Dance"],
@@ -341,9 +341,9 @@ const SONGS_D = [
 ["8/31",-2,-1,-1,-2,"Someone who faces their loneliness quietly, in a world that never changes.","8/31"],
 ["7/13",1,0,-1,-0.5,"Someone relaxing amid gentle scenery, swayed by a touch of nostalgia.","7/13"],
 ["5/6",-2,1.5,0,1,"Someone harboring an impulse to blow it all away — a dangerous kind of quiet.","5/6"],
-["憂一乗",-2,-1,-1,1,"Someone who keeps chasing the voice of a loved one, at the bottom of their sorrow.","A Layer of Melancholy"],
+["憂一乗",-2,-1,-1,1,"Someone who keeps chasing the voice of a loved one, at the bottom of their sorrow.","Only Sorrow"],
 ["車窓",-0.5,-1,0,1,"Someone who travels as if retracing the scenery a precious person once saw.","Car Window"],
-["夕凪、某、花惑い",-1,1.5,-2,1,"Someone still lost, a hole in their heart, unable to forget that summer and that person.","Evening Calm, Someone, Bewitched by Flowers"],
+["夕凪、某、花惑い",-1,1.5,-2,1,"Someone still lost, a hole in their heart, unable to forget that summer and that person.","Evening Calm, Somewhere, Fireworks"],
 ["雨とカプチーノ",0,-1.5,-2,1,"Someone who tries to leave precious memories in words, so they never fade.","Rain and Cappuccino"],
 ["神様のダンス",0,2,-1,1,"A rebel who starts dancing with a straight face even after being abandoned.","God's Dance"],
 ["雨晴るる",1,-1,-1.5,2,"Someone who can keep loving even the absence of the one who isn't there.","The Rain Clears"],
@@ -353,9 +353,9 @@ const SONGS_D = [
 ["エイミー",0,-1,-2,2,"Someone who still lives together with someone from their memories.","Amy"],
 ["ノーチラス",0,-1,0,1,"Someone who, in dreams, can go anywhere in the world with the one they love.","Nautilus"],
 ["音楽泥棒の自白",-1,0,-1,0.5,"Someone who knows they are made of influences from others.","Confession of a Music Thief"],
-["青年期、空き巣",1,1,-1,0.5,"A pop collector who gathers all kinds of sounds and memories and pastes them together.","Youth, Empty-House Burglar"],
-["幼年期、思い出の中",0.5,-2,-2,0,"Someone who still quietly treasures the memories of their childhood days.","In Childhood, in Memories"],
-["昼鳶",-1,0,0,-1,"An honest soul whose thirst for what they lack turns into envy of others.","Daytime Kite"],
+["青年期、空き巣",1,1,-1,0.5,"A pop collector who gathers all kinds of sounds and memories and pastes them together.","Adolescent, Burglar"],
+["幼年期、思い出の中",0.5,-2,-2,0,"Someone who still quietly treasures the memories of their childhood days.","Childhood, In Memories"],
+["昼鳶",-1,0,0,-1,"An honest soul whose thirst for what they lack turns into envy of others.","Burglar"],
 ["春ひさぎ",-1,-1,0,1,"Someone who says 'forget me' while truly wishing to be loved.","Spring Sale"],
 ["爆弾魔(Re-Recording)",-2,2,-2,1,"Someone holding feelings on the verge of explosion for you, who will never return, and for their youth.","Bomber (Re-Recording)"],
 ["レプリカント",-1,0,0.5,-1,"A futuristic loneliness, forever questioning what it means to be real.","Replicant"],
@@ -363,14 +363,14 @@ const SONGS_D = [
 ["盗作",-1,1,0,-1,"A creator's soul, torn between someone else's shadow and their own voice.","Plagiarism"],
 ["思想犯",-1,2,0,-1,"Someone who never stops thinking — even if it makes them a criminal.","Thought Criminal"],
 ["逃亡",0,-1.5,-1,-1,"Someone who, in a peaceful dusk, suddenly realizes the absence of a precious person.","Escape"],
-["夜行",0,-1,-1.5,1,"Someone who sees off, from the side left behind, a person traveling far away.","Nocturnal"],
-["花に亡霊",-1,-1,-2,1,"Someone still chasing the ghost of a summer long past.","Ghost in Flowers"],
+["夜行",0,-1,-1.5,1,"Someone who sees off, from the side left behind, a person traveling far away.","Night Journey"],
+["花に亡霊",-1,-1,-2,1,"Someone still chasing the ghost of a summer long past.","Ghost In A Flower"],
 ["強盗と花束",-1.5,1,-1,1,"Someone driven by unfulfillment, yet who never forgets a bouquet for the one they love.","Robber and Bouquet"],
 ["春泥棒",1,-1,-1,1,"A witness of spring who knows better than anyone how fleeting time is.","Spring Thief"],
 ["風を食む",0,-1,0,1.5,"Someone who tends to undervalue themselves, yet can keep waiting for a single person.","Eat the Wind"],
 ["嘘月",-1,-1.5,-1,1,"Someone who keeps waiting alone, watching the moon, for a person they can't forget.","Liar"],
 ["夏の肖像",0,-0.5,-1,1,"Someone who keeps waiting for the one they parted with, in a summer of dappled sunlight.","Portrait of Summer"],
-["都落ち",-1.5,-1,-2,1,"Someone so immersed in days gone by, and in you, that they'd flee the capital for those memories.","Fall Home"],
+["都落ち",-1.5,-1,-2,1,"Someone so immersed in days gone by, and in you, that they'd flee the capital for those memories.","Miyakoochi"],
 ["ブレーメン",2,1,1,2,"The heart of a wandering band — with friends beside them, they can go anywhere.","Bremen"],
 ["チノカテ",1,-1,1,0,"Someone light and unburdened, ready to throw away what they don't need and head out into town.","Chinocate"],
 ["雪国",-1,-2,-1,1,"Someone who can keep waiting in the snow until love melts away.","Snow Country"],
@@ -378,17 +378,17 @@ const SONGS_D = [
 ["451",-1,2,-0.5,-1,"Someone living in the thrill of arson, dancing on while even paper and words burn.","451"],
 ["パドドゥ",1,-0.5,-1,2,"A harmonious soul whose life suits dancing through it with a partner.","Pas de Deux"],
 ["又三郎",1,2,0,0,"A free spirit like a storm, calling up a blue tempest strong enough to wreck a town.","Matasaburo"],
-["靴の花火(Re-Recording)",-1,-0.5,-2,1,"Someone still searching the sky for that vanished summer and the town where you were.","Shoe Spark (Re-Recording)"],
+["靴の花火(Re-Recording)",-1,-0.5,-2,1,"Someone still searching the sky for that vanished summer and the town where you were.","Fireworks Beneath My Shoes (Re-Recording)"],
 ["老人と海",1,-1,1,1,"Someone whose imagination can stretch across the sea, led by the hand of a precious person.","The Old Man and the Sea"],
 ["さよならモルテン",0.5,-1,-1,1,"A master of warm goodbyes, who can say farewell gently.","Goodbye, Molten"],
 ["いさな",0,-2,0,1,"Someone who sleeps nestled against a great presence, wishing for a reunion.","Whale"],
-["左右盲",0,-1,0,2,"A devoted soul searching for your one happiness, ready to hand over their whole heart.","Left and Right Blindness"],
+["左右盲",0,-1,0,2,"A devoted soul searching for your one happiness, ready to hand over their whole heart.","Left-Right Confusion"],
 ["アルジャーノン",-0.5,-1,-1,1,"Someone of intelligence and kindness who knows the meaning of fleeting happiness.","Algernon"],
 ["第一夜",0,-1,-1,1.5,"Someone quietly yearning, remembering only you at every turn of daily life.","First Night"],
 ["第二夜",1.5,1.5,0,0,"A fun, pop-loving soul of the night who makes you want to tap your feet to the rhythm.","Second Night"],
 ["雲になる",0,-2,0.5,1,"Someone who dreams of standing with you on a country path and becoming a cloud.","Become a Cloud"],
 ["花も騒めく",1,1,-1,1,"Someone who brightens everything around them, like the rustling of spring.","Even the Flowers Are Stirring"],
-["魔性",-1,1,0,1,"The owner of a dangerous charm that draws people in and never lets go.","Devilish Nature"],
+["魔性",-1,1,0,1,"The owner of a dangerous charm that draws people in and never lets go.","Devilishness"],
 ["プレイシック",1,0,0,2,"Someone in love, for whom even a cold-like melancholy clears up when walking with you.","Play Sick"],
 ["ポスト春",-1,1.5,0,-1,"A sharp-tongued critic spitting irony and impulses at society on a spring street corner.","Post-Spring"],
 ["太陽",-0.5,-1,-1,-1,"A quiet observer watching the flow of time slowly overtake them.","Sun"],
@@ -409,8 +409,8 @@ const SONGS_D = [
 ["テレパス",-1,-1.5,-1,2,"Someone deeply empathetic, who can connect without words.","Telepath"],
 ["斜陽",-1,-0.5,-1,1,"Someone who finds beauty in the sinking sun — an aesthetics of decay.","Setting Sun"],
 ["茜",0,-1,0.5,2,"Someone warm and wistful, like the madder-red of a sunset.","Akane"],
-["あぶく",-1,1.5,-1,-1,"Someone harboring a beast-like restlessness inside, wishing to be set burning even more.","Foam"],
-["雲を抜け風下へ私だけ",1,1.5,1,-1,"A strong-willed challenger who breaks through the clouds and presses on alone.","Emerging from the Clouds, Only I, in the Direction the Wind Is Heading"]
+["あぶく",-1,1.5,-1,-1,"Someone harboring a beast-like restlessness inside, wishing to be set burning even more.","Bubble"],
+["雲を抜け風下へ私だけ",1,1.5,1,-1,"A strong-willed challenger who breaks through the clouds and presses on alone.","Beyond the Clouds, Only Me Downwind"]
 ];
 
 const NAME_MAP = {};
