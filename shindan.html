@@ -86,10 +86,21 @@ a{color:#9ad1ff}
     <p>あなたはこの曲です！</p>
     <h2 id="resultSong"></h2>
     <p id="resultComment"></p>
+    <p id="rarityLine" style="display:none; color:#ffd34d; font-size:1.1rem; line-height:1.6; margin:12px 0 2px;"></p>
+    <p id="rarityNote" style="display:none; color:#bbb; font-size:0.85rem; margin:0 0 6px;"></p>
     <div id="compatArea" style="margin:22px auto 6px; padding:14px 16px; border:1px solid rgba(255,211,77,.45); border-radius:10px; max-width:520px;">
-      <p style="margin:0 0 6px; color:#ffd34d;">あなたと相性のいい曲</p>
+      <p style="margin:0 0 6px; color:#ffd34d;">あなたと相性の良い曲</p>
       <p id="compatSong" style="font-size:1.1rem; line-height:1.6; margin:4px 0;"></p>
       <p id="compatComment" style="line-height:1.7; color:#ddd; margin:4px 0 0;"></p>
+    </div>
+    <div id="nearArea" style="margin:14px auto 6px; padding:14px 16px; border:1px solid rgba(255,255,255,.25); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#ffd34d;">あなたに近い曲</p>
+      <div id="nearSongs"></div>
+    </div>
+    <div id="farArea" style="margin:14px auto 6px; padding:14px 16px; border:1px solid rgba(255,255,255,.25); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#9ad1ff;">あなたと正反対の曲</p>
+      <p id="farSong" style="font-size:1.05rem; line-height:1.6; margin:4px 0;"></p>
+      <p id="farComment" style="line-height:1.7; color:#ddd; margin:4px 0 0;"></p>
     </div>
     <button id="shareBtn" class="big-btn">Xで結果をシェア</button>
     <button id="retryBtn" class="sub-btn">もう一度診断する</button>
@@ -436,6 +447,26 @@ function renderQuestion(){
   });
 }
 
+// 結果のレア度（TOP10スナップショットに含まれる全曲集計から割合を出す。データが無ければ何も表示しない）
+function showRarity(songName){
+  const line = document.getElementById("rarityLine");
+  const note = document.getElementById("rarityNote");
+  const data = window._rarityData;
+  if(!line || !note || !data || !Array.isArray(data.allCounts) || !data.total) return;
+  const hit = data.allCounts.find(function(x){ return x.song === songName; });
+  const c = hit ? hit.count : 0;
+  if(c > 0){
+    const pct = Math.round((c / data.total) * 1000) / 10;
+    line.textContent = "あなたは全体の約" + pct + "%！";
+    note.textContent = "直近の集計" + data.total + "件のうち、この結果は" + c + "件でした";
+  } else {
+    line.textContent = "あなたは全体の0%！";
+    note.textContent = "直近の集計" + data.total + "件では、まだこの結果は出ていません";
+  }
+  line.style.display = "";
+  note.style.display = "";
+}
+
 function showResult(){
   quizArea.classList.add("hidden");
   // 回答ベクトルを、各軸の到達可能レンジで -2〜+2 の小数に正規化する
@@ -480,6 +511,32 @@ function showResult(){
   const compatBest = compatTies[Math.floor(Math.random()*compatTies.length)];
   document.getElementById("compatSong").textContent = "「" + compatBest[0] + "」が出た人とは相性が良いです（相性 " + compatScore + "点）";
   document.getElementById("compatComment").textContent = compatBest[5];
+  // あなたに近い曲（結果の曲を除いて距離が近い2曲）と、あなたと正反対の曲（最も距離が遠い曲）
+  const dists = SONGS_D.map(s=>{
+    let d = 0;
+    for(let i=0;i<4;i++){ d += W[i] * Math.abs(norm[i]-s[i+1]); }
+    return [s, d];
+  }).sort((a,b)=>a[1]-b[1]);
+  const near = dists.filter(x=>x[0] !== best).slice(0, 2).map(x=>x[0]);
+  const nearBox = document.getElementById("nearSongs");
+  nearBox.innerHTML = "";
+  near.forEach(s=>{
+    const nameEl = document.createElement("div");
+    nameEl.textContent = "「" + s[0] + "」";
+    nameEl.style.fontSize = "1.05rem";
+    nameEl.style.lineHeight = "1.6";
+    const comEl = document.createElement("div");
+    comEl.textContent = s[5];
+    comEl.style.color = "#ddd";
+    comEl.style.lineHeight = "1.7";
+    comEl.style.marginBottom = "10px";
+    nearBox.appendChild(nameEl);
+    nearBox.appendChild(comEl);
+  });
+  const far = dists[dists.length-1][0];
+  document.getElementById("farSong").textContent = "「" + far[0] + "」";
+  document.getElementById("farComment").textContent = far[5];
+  showRarity(best[0]);
   resultArea.classList.remove("hidden");
 }
 
@@ -518,11 +575,14 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
           const p = doc.data();
           if(p.type === "shindan" && p.song){ counts[p.song] = (counts[p.song]||0)+1; }
         });
-        const top = Object.entries(counts).sort(function(a,b){ return b[1]-a[1]; }).slice(0, 10)
-          .map(function(e){ return { song: e[0], count: e[1] }; });
+        const entries = Object.entries(counts).sort(function(a,b){ return b[1]-a[1]; });
+        const top = entries.slice(0, 10).map(function(e){ return { song: e[0], count: e[1] }; });
+        const allCounts = entries.map(function(e){ return { song: e[0], count: e[1] }; });
+        const total = entries.reduce(function(a,e){ return a+e[1]; }, 0);
+        window._rarityData = { allCounts: allCounts, total: total };
         render(top);
         if(top.length){
-          snapRef.set({ periodStart: ts, songs: top, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
+          snapRef.set({ periodStart: ts, songs: top, allCounts: allCounts, total: total, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
         }
         return null;
       });
@@ -530,6 +590,7 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
     return snapRef.get().then(function(snapDoc){
       const d = snapDoc.exists ? snapDoc.data() : null;
       if(d && d.periodStart && d.periodStart.toMillis() === boundary.getTime() && Array.isArray(d.songs) && d.songs.length){
+        if(Array.isArray(d.allCounts) && d.total){ window._rarityData = { allCounts: d.allCounts, total: d.total }; }
         render(d.songs);
         return null;
       }
