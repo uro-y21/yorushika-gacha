@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yorushika Song Diagnosis | This Is Your Song!</title>
+<link rel="stylesheet" href="style.css?v=11">
+<style>
+.hidden{display:none !important}
+.big-btn{
+display:block;
+width:100%;
+padding:16px;
+font-size:1.1rem;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:#fff;
+cursor:pointer;
+margin:16px 0;
+}
+.choice-btn{
+display:block;
+width:100%;
+padding:14px;
+margin:10px 0;
+font-size:1rem;
+border:1px solid #444;
+border-radius:10px;
+background:#1e1e1e;
+color:#f5f5f5;
+cursor:pointer;
+text-align:left;
+}
+.choice-btn:active{background:#333}
+#progressText{color:#999;margin-bottom:8px}
+#questionText{font-size:1.15rem;margin-bottom:14px;line-height:1.6}
+#resultSong{font-size:1.8rem;color:#ffd34d;margin:10px 0;line-height:1.4}
+#resultComment{line-height:1.8;color:#ddd}
+.sub-btn{
+display:block;
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #444;
+border-radius:10px;
+background:#222;
+color:#f5f5f5;
+cursor:pointer;
+font-size:1rem;
+}
+a{color:#9ad1ff}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Yorushika Song Diagnosis</h1>
+    <p class="subtitle">
+        Answer 16 questions, and we'll match you with a Yorushika song.
+    </p>
+</header>
+
+<main>
+
+<div id="startArea">
+    <p style="line-height:1.8">
+        From Yorushika's entire discography, we'll find the one song closest to your personality and mood.<br>
+        Go with your gut.
+    </p>
+    <button id="startBtn" class="big-btn">Start the diagnosis</button>
+    <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
+      <h3 style="text-align:center;">Everyone's Diagnosis Results TOP 10</h3>
+      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">Estimates (approximate figures based on the proportions in measured data)</p>
+      <ol id="rankingList" style="line-height:1.9; padding-left:2em;">
+        <li>Daytime Kite (approx. 3,370 times)</li>
+        <li>Replicant (approx. 3,250 times)</li>
+        <li>Groaning (approx. 2,360 times)</li>
+        <li>7/13 (approx. 2,040 times)</li>
+        <li>Sun (approx. 1,500 times)</li>
+        <li>Chinocate (approx. 1,240 times)</li>
+        <li>Confession of a Music Thief (approx. 1,240 times)</li>
+        <li>Paddle (approx. 860 times)</li>
+        <li>Martian (approx. 860 times)</li>
+        <li>Plover (approx. 860 times)</li>
+      </ol>
+    </div>
+</div>
+
+<div id="quizArea" class="hidden">
+    <div id="progressText"></div>
+    <div id="questionText"></div>
+    <div id="choices"></div>
+</div>
+
+<div id="resultArea" class="hidden">
+    <p>This is your song!</p>
+    <h2 id="resultSong"></h2>
+    <p id="resultComment"></p>
+    <p id="rarityLine" style="display:none; color:#ffd34d; font-size:1.1rem; line-height:1.6; margin:12px 0 6px;"></p>
+    <div id="compatArea" style="margin:22px auto 6px; padding:14px 16px; border:1px solid rgba(255,211,77,.45); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#ffd34d;">A song you're compatible with</p>
+      <p id="compatSong" style="font-size:1.1rem; line-height:1.6; margin:4px 0;"></p>
+      <p id="compatComment" style="line-height:1.7; color:#ddd; margin:4px 0 0;"></p>
+    </div>
+    <div id="nearArea" style="margin:14px auto 6px; padding:14px 16px; border:1px solid rgba(255,255,255,.25); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#ffd34d;">Songs close to you</p>
+      <div id="nearSongs"></div>
+    </div>
+    <div id="farArea" style="margin:14px auto 6px; padding:14px 16px; border:1px solid rgba(255,255,255,.25); border-radius:10px; max-width:520px;">
+      <p style="margin:0 0 6px; color:#9ad1ff;">Your polar-opposite song</p>
+      <p id="farSong" style="font-size:1.05rem; line-height:1.6; margin:4px 0;"></p>
+      <p id="farComment" style="line-height:1.7; color:#ddd; margin:4px 0 0;"></p>
+    </div>
+    <button id="shareBtn" class="big-btn">Share your result on X</button>
+    <button id="retryBtn" class="sub-btn">Take it again</button>
+</div>
+
+<p style="margin-top:30px">
+    <a href="index.html">← Back to the Yorushika Song Gacha</a>　<a href="akinator.html">Song Guessing Game →</a>
+</p>
+<p style="margin-top:10px"><a href="shindan.html">日本語</a>　<a href="shindan_ko.html">한국어</a></p>
+
+</main>
+
+<script>
+// 軸: [光と影, 静と激, 未来と過去, 結と孤]
+// 質問の選択肢ごとに軸ポイントを加算する
+const QUESTIONS = [
+{
+q:"When I wake up in the morning, I feel like today is going to be a good day",
+choices:[
+["Strongly agree",[3,0,0,0]],
+["Somewhat agree",[1,0,0,0]],
+["Not really",[-1,0,0,0]],
+["Not at all",[-3,0,0,0]]
+]
+},
+{
+q:"Even when something bad happens, I can think 'it'll work out somehow'",
+choices:[
+["Strongly agree",[3,0,0,0]],
+["Somewhat agree",[1,0,0,0]],
+["Not really",[-1,0,0,0]],
+["Not at all",[-3,0,0,0]]
+]
+},
+{
+q:"I like myself, for the most part",
+choices:[
+["Strongly agree",[3,0,0,0]],
+["Somewhat agree",[1,0,0,0]],
+["Not really",[-1,0,0,0]],
+["Not at all",[-3,0,0,0]]
+]
+},
+{
+q:"At night, I get anxious for no reason",
+choices:[
+["Strongly agree",[-3,0,0,0]],
+["Somewhat agree",[-1,0,0,0]],
+["Not really",[1,0,0,0]],
+["Not at all",[3,0,0,0]]
+]
+},
+{
+q:"On days off, I like relaxing at home the most",
+choices:[
+["Strongly agree",[0,-3,0,0]],
+["Somewhat agree",[0,-1,0,0]],
+["Not really",[0,1,0,0]],
+["Not at all",[0,3,0,0]]
+]
+},
+{
+q:"My emotions tend to show on my face and in my voice",
+choices:[
+["Strongly agree",[0,3,0,0]],
+["Somewhat agree",[0,1,0,0]],
+["Not really",[0,-1,0,0]],
+["Not at all",[0,-3,0,0]]
+]
+},
+{
+q:"I like listening to music at a fairly loud volume",
+choices:[
+["Strongly agree",[0,3,0,0]],
+["Somewhat agree",[0,1,0,0]],
+["Not really",[0,-1,0,0]],
+["Not at all",[0,-3,0,0]]
+]
+},
+{
+q:"I get more excited on days packed with plans",
+choices:[
+["Strongly agree",[0,3,0,0]],
+["Somewhat agree",[0,1,0,0]],
+["Not really",[0,-1,0,0]],
+["Not at all",[0,-3,0,0]]
+]
+},
+{
+q:"I often look back at old photos and letters",
+choices:[
+["Strongly agree",[0,0,-3,0]],
+["Somewhat agree",[0,0,-1,0]],
+["Not really",[0,0,1,0]],
+["Not at all",[0,0,3,0]]
+]
+},
+{
+q:"I sometimes wish I could go back to the old days",
+choices:[
+["Strongly agree",[0,0,-3,0]],
+["Somewhat agree",[0,0,-1,0]],
+["Not really",[0,0,1,0]],
+["Not at all",[0,0,3,0]]
+]
+},
+{
+q:"I like going to places I've never been",
+choices:[
+["Strongly agree",[0,0,3,0]],
+["Somewhat agree",[0,0,1,0]],
+["Not really",[0,0,-1,0]],
+["Not at all",[0,0,-3,0]]
+]
+},
+{
+q:"I want to revisit places that hold memories for me",
+choices:[
+["Strongly agree",[0,0,-3,0]],
+["Somewhat agree",[0,0,-1,0]],
+["Not really",[0,0,1,0]],
+["Not at all",[0,0,3,0]]
+]
+},
+{
+q:"On days off, I want to spend time with someone",
+choices:[
+["Strongly agree",[0,0,0,3]],
+["Somewhat agree",[0,0,0,1]],
+["Not really",[0,0,0,-1]],
+["Not at all",[0,0,0,-3]]
+]
+},
+{
+q:"I tend to keep my worries to myself",
+choices:[
+["Strongly agree",[0,0,0,-3]],
+["Somewhat agree",[0,0,0,-1]],
+["Not really",[0,0,0,1]],
+["Not at all",[0,0,0,3]]
+]
+},
+{
+q:"I want to be with the person I love as much as possible",
+choices:[
+["Strongly agree",[0,0,0,3]],
+["Somewhat agree",[0,0,0,1]],
+["Not really",[0,0,0,-1]],
+["Not at all",[0,0,0,-3]]
+]
+},
+{
+q:"I get worn out if I don't have time alone",
+choices:[
+["Strongly agree",[0,0,0,-3]],
+["Somewhat agree",[0,0,0,-1]],
+["Not really",[0,0,0,1]],
+["Not at all",[0,0,0,3]]
+]
+}
+];
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD8OALkj7uiV0-Q0Lp0jB_ma1Jf5W9q0C8",
+  authDomain: "yorushika-gacha.firebaseapp.com",
+  projectId: "yorushika-gacha",
+  storageBucket: "yorushika-gacha.firebasestorage.app",
+  messagingSenderId: "562343730196",
+  appId: "1:562343730196:web:33d0cf099abf3d8ff21b01"
+};
+let _playDb = null, _playReady = null;
+function _initPlayLog(){
+  if(_playReady) return _playReady;
+  _playReady = new Promise(res=>{
+    try{
+      if(!window.firebase) return res(null);
+      if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      _playDb = firebase.firestore();
+      firebase.auth().onAuthStateChanged(u=>{ if(u) res(_playDb); });
+      firebase.auth().signInAnonymously().catch(()=>res(null));
+    }catch(e){ res(null); }
+  });
+  return _playReady;
+}
+function logPlay(data){
+  try{
+    _initPlayLog().then(db=>{
+      if(!db) return;
+      const doc = Object.assign({}, data, { at: firebase.firestore.FieldValue.serverTimestamp() });
+      db.collection("plays").add(doc).catch(()=>{});
+    }).catch(()=>{});
+  }catch(e){}
+}
+</script>
+<script>
+// 全曲のテーマベクトル [光影, 静激, 未来過去, 結孤] と一言コメント
+const SONGS_D = [
+["カトレア",-1,-1,-1,2,"Someone devoted and selfless — the kind who would give you everything they have, even if it means fading away.","Cattleya"],
+["夏陰、ピアノを弾く",1,-0.5,-2,2,"Someone who can play the season of their memories like a light, gentle piano melody.","Summer Shade, Playing the Piano"],
+["言って。",-1,0,-2,1,"The type who still keeps the words they couldn't say locked inside their heart.","Tell Me."],
+["あの夏に咲け",0,1,-2,1,"Someone who can never forget a season gone by, and the tears of someone from back then.","Blooming in That Summer"],
+["飛行",2,1.5,1,-1,"A lighthearted soul who'd skip their way up a hill on a clear spring day.","Flight"],
+["靴の花火",-1,-0.5,-2,1,"Someone who keeps searching for traces of a person who is no longer there.","Shoe Spark"],
+["雲と幽霊",-1,-2,-2,1,"Someone who keeps loving someone dear, even after they've vanished from sight.","Clouds and Ghosts"],
+["前世",0,-2,-1,0,"Someone who quietly watches the end credits of life roll by, dreaming of the next one.","Past Life"],
+["落下",-0.5,-1,-2,2,"A devoted heart who would chase the same person even into another life.","Falling"],
+["負け犬にアンコールはいらない",-1,2,-2,1,"A stubborn, competitive soul who feeds on memories and refuses to back down.","Losers Don't Need an Encore"],
+["爆弾魔",-1.5,2,-2,1,"Someone who bottles up feelings for the days that lost their laughter and the people who disappeared — right up to the brink of exploding.","Bomber"],
+["ヒッチコック",-1,0,-1,1,"A thinker, forever asking 'why do we live?'","Hitchcock"],
+["準透明少年",-1,1,-1,1,"Someone who expresses their wish to be noticed almost like a shout.","Translucent Boy"],
+["ただ君に晴れ",0,1,-2,0.5,"Someone still savoring the memory of you from that summer — feelings they grew up never able to say.","Just Be Clear to You"],
+["冬眠",-1,-1,-1.5,2,"Someone who wants to escape, together with the one they love, from a place where their feelings go unreturned.","Hibernation"],
+["夏、バス停、君を待つ",1,-2,0,2,"A gentle soul who can smile while counting even the time spent waiting for you.","Summer, Bus Stop, Waiting for You"],
+["藍二乗",-1,-1,-1,0,"Someone who, in days full of compromise, still holds one thing they'll never give up.","Indigo Square"],
+["八月、某、月明かり",-1,1.5,-1,1,"Someone who laughs at themselves while running through the night with everything they've got.","August, Someone, Moonlight"],
+["詩書きとコーヒー",-1,-1.5,-2,1,"Someone who, poor as they may be, never stops writing for someone else's sake.","Poetry Writing and Coffee"],
+["踊ろうぜ",-1,1,-1.5,1,"Someone who tries to dance away even their sentimentality and self-mockery.","Let's Dance"],
+["六月は雨上がりの街を書く",0,-1,-2,1,"Someone who keeps writing the scenery of the town, longing to see someone they cannot meet.","In June, I Write About the Town After the Rain"],
+["五月は花緑青の窓辺から",-1,0,-2,-1,"Someone who treasures what they've lost, precisely because the forgetting hurts so much.","In May, From the Emerald-Green Window"],
+["夜紛い",-2,2,0,1,"An intense soul who wishes to become someone unforgettable to another person.","Night's Imitation"],
+["パレード",0,-1.5,-1,1,"A solitary romantic who keeps singing so as never to forget someone precious.","Parade"],
+["エルマ",-1,-2,0,1,"Someone who dreams of fleeing far away, carrying the pain of a goodbye.","Elma"],
+["だから僕は音楽を辞めた",-2,0,-1,-1,"Someone almost too serious, who has seen the bottom of giving up.","Moonlight"],
+["8/31",-2,-1,-1,-2,"Someone who faces their loneliness quietly, in a world that never changes.","8/31"],
+["7/13",1,0,-1,-0.5,"Someone relaxing amid gentle scenery, swayed by a touch of nostalgia.","7/13"],
+["5/6",-2,1.5,0,1,"Someone harboring an impulse to blow it all away — a dangerous kind of quiet.","5/6"],
+["憂一乗",-2,-1,-1,1,"Someone who keeps chasing the voice of a loved one, at the bottom of their sorrow.","A Layer of Melancholy"],
+["車窓",-0.5,-1,0,1,"Someone who travels as if retracing the scenery a precious person once saw.","Car Window"],
+["夕凪、某、花惑い",-1,1.5,-2,1,"Someone still lost, a hole in their heart, unable to forget that summer and that person.","Evening Calm, Someone, Bewitched by Flowers"],
+["雨とカプチーノ",0,-1.5,-2,1,"Someone who tries to leave precious memories in words, so they never fade.","Rain and Cappuccino"],
+["神様のダンス",0,2,-1,1,"A rebel who starts dancing with a straight face even after being abandoned.","God's Dance"],
+["雨晴るる",1,-1,-1.5,2,"Someone who can keep loving even the absence of the one who isn't there.","The Rain Clears"],
+["歩く",-1,-1,-1,1,"Someone who follows the footsteps of a loved one, even while feeling as if they're dying inside.","Walking"],
+["心に穴が空いた",-2,-1,-1,1.5,"Someone who still clings to the words of the person they hurt.","There's a Hole in My Heart"],
+["声",-1,-1.5,-1,0,"Someone still holding an unsaid goodbye deep in their throat.","Voice"],
+["エイミー",0,-1,-2,2,"Someone who still lives together with someone from their memories.","Amy"],
+["ノーチラス",0,-1,0,1,"Someone who, in dreams, can go anywhere in the world with the one they love.","Nautilus"],
+["音楽泥棒の自白",-1,0,-1,0.5,"Someone who knows they are made of influences from others.","Confession of a Music Thief"],
+["青年期、空き巣",1,1,-1,0.5,"A pop collector who gathers all kinds of sounds and memories and pastes them together.","Youth, Empty-House Burglar"],
+["幼年期、思い出の中",0.5,-2,-2,0,"Someone who still quietly treasures the memories of their childhood days.","In Childhood, in Memories"],
+["昼鳶",-1,0,0,-1,"An honest soul whose thirst for what they lack turns into envy of others.","Daytime Kite"],
+["春ひさぎ",-1,-1,0,1,"Someone who says 'forget me' while truly wishing to be loved.","Spring Sale"],
+["爆弾魔(Re-Recording)",-2,2,-2,1,"Someone holding feelings on the verge of explosion for you, who will never return, and for their youth.","Bomber (Re-Recording)"],
+["レプリカント",-1,0,0.5,-1,"A futuristic loneliness, forever questioning what it means to be real.","Replicant"],
+["花人局",-1,-1,-1,1.5,"An innocent soul who waits, without a doubt, for someone who will never come back.","Honey Trap"],
+["盗作",-1,1,0,-1,"A creator's soul, torn between someone else's shadow and their own voice.","Plagiarism"],
+["思想犯",-1,2,0,-1,"Someone who never stops thinking — even if it makes them a criminal.","Thought Criminal"],
+["逃亡",0,-1.5,-1,-1,"Someone who, in a peaceful dusk, suddenly realizes the absence of a precious person.","Escape"],
+["夜行",0,-1,-1.5,1,"Someone who sees off, from the side left behind, a person traveling far away.","Nocturnal"],
+["花に亡霊",-1,-1,-2,1,"Someone still chasing the ghost of a summer long past.","Ghost in Flowers"],
+["強盗と花束",-1.5,1,-1,1,"Someone driven by unfulfillment, yet who never forgets a bouquet for the one they love.","Robber and Bouquet"],
+["春泥棒",1,-1,-1,1,"A witness of spring who knows better than anyone how fleeting time is.","Spring Thief"],
+["風を食む",0,-1,0,1.5,"Someone who tends to undervalue themselves, yet can keep waiting for a single person.","Eat the Wind"],
+["嘘月",-1,-1.5,-1,1,"Someone who keeps waiting alone, watching the moon, for a person they can't forget.","Liar"],
+["夏の肖像",0,-0.5,-1,1,"Someone who keeps waiting for the one they parted with, in a summer of dappled sunlight.","Portrait of Summer"],
+["都落ち",-1.5,-1,-2,1,"Someone so immersed in days gone by, and in you, that they'd flee the capital for those memories.","Fall Home"],
+["ブレーメン",2,1,1,2,"The heart of a wandering band — with friends beside them, they can go anywhere.","Bremen"],
+["チノカテ",1,-1,1,0,"Someone light and unburdened, ready to throw away what they don't need and head out into town.","Chinocate"],
+["雪国",-1,-2,-1,1,"Someone who can keep waiting in the snow until love melts away.","Snow Country"],
+["月に吠える",-1,2,0,-1.5,"Like a beast of the night, carrying malice and loneliness, howling at the moon.","Bark at the Moon"],
+["451",-1,2,-0.5,-1,"Someone living in the thrill of arson, dancing on while even paper and words burn.","451"],
+["パドドゥ",1,-0.5,-1,2,"A harmonious soul whose life suits dancing through it with a partner.","Pas de Deux"],
+["又三郎",1,2,0,0,"A free spirit like a storm, calling up a blue tempest strong enough to wreck a town.","Matasaburo"],
+["靴の花火(Re-Recording)",-1,-0.5,-2,1,"Someone still searching the sky for that vanished summer and the town where you were.","Shoe Spark (Re-Recording)"],
+["老人と海",1,-1,1,1,"Someone whose imagination can stretch across the sea, led by the hand of a precious person.","The Old Man and the Sea"],
+["さよならモルテン",0.5,-1,-1,1,"A master of warm goodbyes, who can say farewell gently.","Goodbye, Molten"],
+["いさな",0,-2,0,1,"Someone who sleeps nestled against a great presence, wishing for a reunion.","Whale"],
+["左右盲",0,-1,0,2,"A devoted soul searching for your one happiness, ready to hand over their whole heart.","Left and Right Blindness"],
+["アルジャーノン",-0.5,-1,-1,1,"Someone of intelligence and kindness who knows the meaning of fleeting happiness.","Algernon"],
+["第一夜",0,-1,-1,1.5,"Someone quietly yearning, remembering only you at every turn of daily life.","First Night"],
+["第二夜",1.5,1.5,0,0,"A fun, pop-loving soul of the night who makes you want to tap your feet to the rhythm.","Second Night"],
+["雲になる",0,-2,0.5,1,"Someone who dreams of standing with you on a country path and becoming a cloud.","Become a Cloud"],
+["花も騒めく",1,1,-1,1,"Someone who brightens everything around them, like the rustling of spring.","Even the Flowers Are Stirring"],
+["魔性",-1,1,0,1,"The owner of a dangerous charm that draws people in and never lets go.","Devilish Nature"],
+["プレイシック",1,0,0,2,"Someone in love, for whom even a cold-like melancholy clears up when walking with you.","Play Sick"],
+["ポスト春",-1,1.5,0,-1,"A sharp-tongued critic spitting irony and impulses at society on a spring street corner.","Post-Spring"],
+["太陽",-0.5,-1,-1,-1,"A quiet observer watching the flow of time slowly overtake them.","Sun"],
+["晴る",2,1,1,1,"Someone who, together with the one they love, can cross both clouds and sea.","Sunny"],
+["忘れてください",-1,-1,-1.5,1,"A selfless soul who says it's fine to forget about them.","Please Forget"],
+["修羅",0,1,-1.5,-1,"Someone carrying loneliness and nostalgia — a solitary shura.","Shura"],
+["火星人",0,1,1,-1,"An individualist on a cosmic scale, who just doesn't fit Earth's common sense.","Martian"],
+["ルバート",1,1,-1,0,"Someone who can't live by a fixed tempo — a free rhythm.","Rubato"],
+["火葬",-2,-1,-1,-1,"Someone with a deep view of life and death, strong enough to face the end.","Cremation"],
+["アポリア",1,-1,1,2,"A curious traveler who'd go with you by balloon to see the sea and the horizon.","Aporia"],
+["へび",0,-1.5,0,1,"Someone who wishes to simply gaze at the one they love, right by their side.","Snake"],
+["うめき",-1,1,0,0,"Someone who struggles with the gap between words and heart, yet still tries to express themselves.","Groaning"],
+["啄木鳥",-1,-2,0,-0.5,"Someone who, even with an empty heart, never stops writing.","Woodpecker"],
+["ヒッチコック(Re-Recording)",-1,0,-1,1,"Someone who keeps asking the meaning of life, as if consulting a teacher.","Hitchcock (Re-Recording)"],
+["月光浴",0,-2,-0.5,1,"Someone remembering the night sea they walked with someone, in the moonlight.","Moon Bathing"],
+["千鳥",1,1,0,1,"Someone who suits walking tipsily in high spirits beside a precious person.","Plover"],
+["櫂",-1,-1,-1,-0.5,"Someone who aims for the far side of the sea, even rowing through sadness.","Paddle"],
+["テレパス",-1,-1.5,-1,2,"Someone deeply empathetic, who can connect without words.","Telepath"],
+["斜陽",-1,-0.5,-1,1,"Someone who finds beauty in the sinking sun — an aesthetics of decay.","Setting Sun"],
+["茜",0,-1,0.5,2,"Someone warm and wistful, like the madder-red of a sunset.","Akane"],
+["あぶく",-1,1.5,-1,-1,"Someone harboring a beast-like restlessness inside, wishing to be set burning even more.","Foam"],
+["雲を抜け風下へ私だけ",1,1.5,1,-1,"A strong-willed challenger who breaks through the clouds and presses on alone.","Emerging from the Clouds, Only I, in the Direction the Wind Is Heading"]
+];
+
+const NAME_MAP = {};
+SONGS_D.forEach(s=>{ NAME_MAP[s[0]] = s[6]; });
+function dispName(s){ return s[6] || s[0]; }
+
+let current = 0;
+let score = [0,0,0,0];
+let answerIdx = [];
+let resultSongName = "";
+let resultDispName = "";
+
+const startArea = document.getElementById("startArea");
+const quizArea = document.getElementById("quizArea");
+const resultArea = document.getElementById("resultArea");
+const progressText = document.getElementById("progressText");
+const questionText = document.getElementById("questionText");
+const choicesEl = document.getElementById("choices");
+
+document.getElementById("startBtn").addEventListener("click", ()=>{
+  startArea.classList.add("hidden");
+  resultArea.classList.add("hidden");
+  quizArea.classList.remove("hidden");
+  current = 0;
+  score = [0,0,0,0];
+  answerIdx = [];
+  renderQuestion();
+});
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  progressText.textContent = "Q" + (current+1) + " / " + QUESTIONS.length;
+  questionText.textContent = q.q;
+  choicesEl.innerHTML = "";
+  q.choices.forEach((c, ci)=>{
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = c[0];
+    btn.addEventListener("click", ()=>{
+      answerIdx.push(ci);
+      for(let i=0;i<4;i++){ score[i] += c[1][i]; }
+      current++;
+      if(current < QUESTIONS.length){
+        renderQuestion();
+      }else{
+        showResult();
+      }
+    });
+    choicesEl.appendChild(btn);
+  });
+}
+
+// 結果のレア度（TOP10スナップショットに含まれる全曲集計から割合を出す。データが無ければ何も表示しない）
+function showRarity(songName){
+  const line = document.getElementById("rarityLine");
+  const data = window._rarityData;
+  if(!line || !data || !Array.isArray(data.allCounts) || !data.total) return;
+  const hit = data.allCounts.find(function(x){ return x.song === songName; });
+  const c = hit ? hit.count : 0;
+  if(c > 0){
+    const pct = Math.round((c / data.total) * 1000) / 10;
+    line.textContent = "About " + pct + "% of everyone got this song!";
+    line.style.display = "";
+  }
+  // 0件のときは何も表示しない（直近1000件に出ていないだけで全体0%ではないため）
+}
+
+function showResult(){
+  quizArea.classList.add("hidden");
+  // 回答ベクトルを、各軸の到達可能レンジで -2〜+2 の小数に正規化する
+  // （整数化しないことで同点をほぼ無くし、判定の精度を上げる）
+  const mins = [0,0,0,0];
+  const maxs = [0,0,0,0];
+  QUESTIONS.forEach(q=>{
+    for(let i=0;i<4;i++){
+      const ds = q.choices.map(c=>c[1][i]);
+      mins[i] += Math.min(...ds);
+      maxs[i] += Math.max(...ds);
+    }
+  });
+  const norm = score.map((v,i)=> ((v - mins[i]) / (maxs[i] - mins[i])) * 4 - 2);
+  // 軸ごとにわずかに違う重みを付けることで、幾何学的な同点をほぼ解消する
+  const W = [1.0, 0.9, 1.1, 0.95];
+  let best = null;
+  let bestDist = Infinity;
+  let ties = [];
+  SONGS_D.forEach(s=>{
+    let d = 0;
+    for(let i=0;i<4;i++){ d += W[i] * Math.abs(norm[i]-s[i+1]); }
+    if(d < bestDist - 1e-9){ bestDist = d; ties = [s]; }
+    else if(Math.abs(d - bestDist) <= 1e-9){ ties.push(s); }
+  });
+  best = ties[Math.floor(Math.random()*ties.length)];
+  resultSongName = best[0];
+  resultDispName = dispName(best);
+  logPlay({ type: "shindan", song: resultSongName, lang: "en", answers: answerIdx.slice(), norm: norm.map(v=>Math.round(v*100)/100) });
+  document.getElementById("resultSong").textContent = "\u201C" + dispName(best) + "\u201D";
+  document.getElementById("resultComment").textContent = best[5];
+  // 相性のいい曲: 静激・未来過去は近いほど気が合い、光影・結孤は逆だと補い合う。同名曲(Re-Recording含む)は除外
+  const baseName = best[0].replace(/\(Re-Recording\)$/, "");
+  let compatScore = -1;
+  let compatTies = [];
+  SONGS_D.forEach(s=>{
+    if(s[0].replace(/\(Re-Recording\)$/, "") === baseName) return;
+    const pen = Math.abs(best[2]-s[2]) + Math.abs(best[3]-s[3]) + Math.abs(best[1]+s[1]) + Math.abs(best[4]+s[4]);
+    const sc = Math.round((1 - pen/16) * 100);
+    if(sc > compatScore){ compatScore = sc; compatTies = [s]; }
+    else if(sc === compatScore){ compatTies.push(s); }
+  });
+  const compatBest = compatTies[Math.floor(Math.random()*compatTies.length)];
+  document.getElementById("compatSong").textContent = "People who got \u201C" + dispName(compatBest) + "\u201D are a great match for you (Compatibility: " + compatScore + " points)";
+  document.getElementById("compatComment").textContent = compatBest[5];
+  // あなたに近い曲（結果の曲とそのRe-Recording版を除いて距離が近い2曲）と、あなたと正反対の曲（最も距離が遠い曲）
+  const dists = SONGS_D.map(s=>{
+    let d = 0;
+    for(let i=0;i<4;i++){ d += W[i] * Math.abs(norm[i]-s[i+1]); }
+    return [s, d];
+  }).sort((a,b)=>a[1]-b[1]);
+  const near = dists.filter(x=>x[0][0].replace(/\(Re-Recording\)$/, "") !== baseName).slice(0, 2).map(x=>x[0]);
+  const nearBox = document.getElementById("nearSongs");
+  nearBox.innerHTML = "";
+  near.forEach(s=>{
+    const nameEl = document.createElement("div");
+    nameEl.textContent = "\u201C" + dispName(s) + "\u201D";
+    nameEl.style.fontSize = "1.05rem";
+    nameEl.style.lineHeight = "1.6";
+    const comEl = document.createElement("div");
+    comEl.textContent = s[5];
+    comEl.style.color = "#ddd";
+    comEl.style.lineHeight = "1.7";
+    comEl.style.marginBottom = "10px";
+    nearBox.appendChild(nameEl);
+    nearBox.appendChild(comEl);
+  });
+  const far = dists[dists.length-1][0];
+  document.getElementById("farSong").textContent = "\u201C" + dispName(far) + "\u201D";
+  document.getElementById("farComment").textContent = far[5];
+  showRarity(best[0]);
+  resultArea.classList.remove("hidden");
+}
+
+document.getElementById("shareBtn").addEventListener("click", ()=>{
+  const text = "I got \u201C" + resultDispName + "\u201D in the Yorushika Song Diagnosis! #Yorushika";
+  const url = "https://uro-y21.github.io/yorushika-gacha/shindan_en.html";
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url), "_blank");
+});
+
+// みんなの診断結果ランキング（全期間集計のスナップショットが入るまでは暫定表示のまま。
+// 全期間分＝total 10000以上 のスナップショットが来たら差分集計つきで動的表示に切り替える）
+(function loadRanking(){
+  const area = document.getElementById("rankingArea");
+  const list = document.getElementById("rankingList");
+  if(!area || !list || typeof _initPlayLog !== "function"){ return; }
+  function render(top){
+    if(!top || !top.length){ return; }
+    const note = document.getElementById("rankingNote");
+    if(note) note.style.display = "none";
+    list.innerHTML = "";
+    top.forEach(function(item){
+      const li = document.createElement("li");
+      li.textContent = (NAME_MAP[item.song] || item.song) + " (" + item.count + " times)";
+      list.appendChild(li);
+    });
+  }
+  // 基準時刻は現在時刻を「時」に切り捨てたもの（JSTとUTCは時単位で揃うのでUTCで切り捨ててよい）
+  const boundary = new Date();
+  boundary.setUTCMinutes(0, 0, 0);
+  _initPlayLog().then(function(db){
+    if(!db) throw new Error("no db");
+    const snapRef = db.collection("stats").doc("top10");
+    const tsBoundary = firebase.firestore.Timestamp.fromDate(boundary);
+    function saveAndRender(countsMap, total, through){
+      const entries = Object.entries(countsMap).sort(function(a,b){ return b[1]-a[1]; });
+      const top = entries.slice(0, 10).map(function(e){ return { song: e[0], count: e[1] }; });
+      const allCounts = entries.map(function(e){ return { song: e[0], count: e[1] }; });
+      window._rarityData = { allCounts: allCounts, total: total };
+      render(top);
+      if(top.length){
+        snapRef.set({ songs: top, allCounts: allCounts, total: total, updatedThrough: through, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
+      }
+    }
+    function computeInitial(){
+      // 初回集計：直近1,000件を集計し、そこを差分集計の起点にする
+      return db.collection("plays").where("at", "<=", tsBoundary).orderBy("at", "desc").limit(1000).get().then(function(snap){
+        const counts = {};
+        snap.forEach(function(doc){
+          const p = doc.data();
+          if(p.type === "shindan" && p.song){ counts[p.song] = (counts[p.song]||0)+1; }
+        });
+        const total = Object.values(counts).reduce(function(a,c){ return a+c; }, 0);
+        saveAndRender(counts, total, tsBoundary);
+        return null;
+      });
+    }
+    return snapRef.get().then(function(snapDoc){
+      const d = snapDoc.exists ? snapDoc.data() : null;
+      if(d && d.total >= 10000 && d.updatedThrough && Array.isArray(d.songs) && d.songs.length && Array.isArray(d.allCounts)){
+        window._rarityData = { allCounts: d.allCounts, total: d.total };
+        if(d.updatedThrough.toMillis() >= boundary.getTime()){
+          render(d.songs);
+          return null;
+        }
+        // 差分集計：前回集計済みの時刻より後の新規プレイだけを読んで、既存の集計に足す
+        return db.collection("plays").where("at", ">", d.updatedThrough).where("at", "<=", tsBoundary).orderBy("at", "asc").limit(2000).get().then(function(snap){
+          const counts = {};
+          d.allCounts.forEach(function(x){ counts[x.song] = x.count; });
+          let added = 0;
+          let lastAt = null;
+          snap.forEach(function(doc){
+            const p = doc.data();
+            lastAt = p.at;
+            if(p.type === "shindan" && p.song){ counts[p.song] = (counts[p.song]||0)+1; added++; }
+          });
+          const newThrough = (snap.size < 2000 || !lastAt) ? tsBoundary : lastAt;
+          saveAndRender(counts, d.total + added, newThrough);
+          return null;
+        });
+      }
+      return null;
+    }, function(){ return null; });
+  }).catch(function(){});
+})();
+
+document.getElementById("retryBtn").addEventListener("click", ()=>{
+  resultArea.classList.add("hidden");
+  quizArea.classList.remove("hidden");
+  current = 0;
+  score = [0,0,0,0];
+  answerIdx = [];
+  renderQuestion();
+});
+</script>
+<p style="text-align:center; opacity:0.75; font-size:0.85em; margin-top:2em;">Created by: <a href="https://x.com/uro_y21" target="_blank" rel="noopener" style="color:#9ad1ff">@uro_y21</a></p>
+</body>
+</html>
