@@ -456,10 +456,9 @@ function showRarity(songName){
   if(c > 0){
     const pct = Math.round((c / data.total) * 1000) / 10;
     line.textContent = "あなたは全体の約" + pct + "%！";
-  } else {
-    line.textContent = "あなたは全体の0%！";
+    line.style.display = "";
   }
-  line.style.display = "";
+  // 0件のときは何も表示しない（直近1000件に出ていないだけで全体0%ではないため）
 }
 
 function showResult(){
@@ -506,13 +505,13 @@ function showResult(){
   const compatBest = compatTies[Math.floor(Math.random()*compatTies.length)];
   document.getElementById("compatSong").textContent = "「" + compatBest[0] + "」が出た人とは相性が良いです（相性 " + compatScore + "点）";
   document.getElementById("compatComment").textContent = compatBest[5];
-  // あなたに近い曲（結果の曲を除いて距離が近い2曲）と、あなたと正反対の曲（最も距離が遠い曲）
+  // あなたに近い曲（結果の曲とそのRe-Recording版を除いて距離が近い2曲）と、あなたと正反対の曲（最も距離が遠い曲）
   const dists = SONGS_D.map(s=>{
     let d = 0;
     for(let i=0;i<4;i++){ d += W[i] * Math.abs(norm[i]-s[i+1]); }
     return [s, d];
   }).sort((a,b)=>a[1]-b[1]);
-  const near = dists.filter(x=>x[0] !== best).slice(0, 2).map(x=>x[0]);
+  const near = dists.filter(x=>x[0][0].replace(/\(Re-Recording\)$/, "") !== baseName).slice(0, 2).map(x=>x[0]);
   const nearBox = document.getElementById("nearSongs");
   nearBox.innerHTML = "";
   near.forEach(s=>{
