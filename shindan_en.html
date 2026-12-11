@@ -71,7 +71,7 @@ a{color:#9ad1ff}
     <button id="startBtn" class="big-btn">Start the diagnosis</button>
     <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
       <h3 style="text-align:center;">Everyone's Diagnosis Results TOP 10</h3>
-      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">Aggregated from all-time measured data</p>
+      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">Aggregated from all-time measured data (updated hourly)</p>
       <ol id="rankingList" style="line-height:1.9; padding-left:2em;">
         <li>Burglar (3,719 times)</li>
         <li>Replicant (3,347 times)</li>
@@ -567,7 +567,7 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
   function render(top){
     if(!top || !top.length){ return; }
     const note = document.getElementById("rankingNote");
-    if(note) note.style.display = "none";
+    if(note) note.style.display = "";
     list.innerHTML = "";
     top.forEach(function(item){
       const li = document.createElement("li");
