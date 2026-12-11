@@ -71,7 +71,7 @@ a{color:#9ad1ff}
     <button id="startBtn" class="big-btn">診断をはじめる</button>
     <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
       <h3 style="text-align:center;">みんなの診断結果 TOP10</h3>
-      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">全期間の実測データから集計</p>
+      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">全期間の実測データから集計（1時間ごとに更新）</p>
       <ol id="rankingList" style="line-height:1.9; padding-left:2em;">
         <li>昼鳶（3,719回）</li>
         <li>レプリカント（3,347回）</li>
@@ -561,7 +561,7 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
   function render(top){
     if(!top || !top.length){ return; }
     const note = document.getElementById("rankingNote");
-    if(note) note.style.display = "none";
+    if(note) note.style.display = "";
     list.innerHTML = "";
     top.forEach(function(item){
       const li = document.createElement("li");
