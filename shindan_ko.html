@@ -71,7 +71,7 @@ a{color:#9ad1ff}
     <button id="startBtn" class="big-btn">진단 시작하기</button>
     <div id="rankingArea" style="max-width:420px; margin:2em auto 0; text-align:left;">
       <h3 style="text-align:center;">모두의 진단 결과 TOP 10</h3>
-      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">전체 기간 실측 데이터에서 집계</p>
+      <p id="rankingNote" style="text-align:center; font-size:0.8em; opacity:0.7; margin:0.2em 0 0.8em;">전체 기간 실측 데이터에서 집계 (1시간마다 업데이트)</p>
       <ol id="rankingList" style="line-height:1.9; padding-left:2em;">
         <li>낮솔개 (3,719회)</li>
         <li>레플리칸트 (3,347회)</li>
@@ -567,7 +567,7 @@ document.getElementById("shareBtn").addEventListener("click", ()=>{
   function render(top){
     if(!top || !top.length){ return; }
     const note = document.getElementById("rankingNote");
-    if(note) note.style.display = "none";
+    if(note) note.style.display = "";
     list.innerHTML = "";
     top.forEach(function(item){
       const li = document.createElement("li");
